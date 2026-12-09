@@ -57,19 +57,23 @@ jobs:
           if-no-files-found: error
 
       - name: Build Release APK (when signing secrets are configured)
-        if: ${{ secrets.RELEASE_KEYSTORE_BASE64 != '' && secrets.STORE_PASSWORD != '' && secrets.KEY_PASSWORD != '' }}
         env:
+          RELEASE_KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
           KEYSTORE_PATH: ${{ github.workspace }}/my-upload-key.jks
           STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
-          echo "${{ secrets.RELEASE_KEYSTORE_BASE64 }}" | base64 -d > "${KEYSTORE_PATH}"
-          ./gradlew :app:assembleRelease
-          mkdir -p build/dist
-          cp app/build/outputs/apk/release/app-release.apk build/dist/sururu-release.apk
+          if [ -n "${RELEASE_KEYSTORE_BASE64}" ] && [ -n "${STORE_PASSWORD}" ] && [ -n "${KEY_PASSWORD}" ]; then
+            echo "${RELEASE_KEYSTORE_BASE64}" | base64 -d > "${KEYSTORE_PATH}"
+            ./gradlew :app:assembleRelease
+            mkdir -p build/dist
+            cp app/build/outputs/apk/release/app-release.apk build/dist/sururu-release.apk
+          else
+            echo "Release signing secrets not configured; skipping release APK."
+          fi
 
       - name: Upload Release APK artifact (when built)
-        if: ${{ secrets.RELEASE_KEYSTORE_BASE64 != '' && secrets.STORE_PASSWORD != '' && secrets.KEY_PASSWORD != '' }}
+        if: hashFiles('build/dist/sururu-release.apk') != ''
         uses: actions/upload-artifact@v4
         with:
           name: sururu-release-apk
