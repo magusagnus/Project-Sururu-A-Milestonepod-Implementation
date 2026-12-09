@@ -98,7 +98,7 @@ jobs:
           path: build/dist/sururu-release.apk
           if-no-files-found: error
 
-      - name: Publish GitHub Release on tag push
+      - name: Publish or attach APK to GitHub Release on v* tag
         if: startsWith(github.ref, 'refs/tags/v')
         env:
           GH_TOKEN: ${{ github.token }}
@@ -107,6 +107,10 @@ jobs:
           if [ -f build/dist/sururu-release.apk ]; then
             FILES="build/dist/sururu-release.apk build/dist/sururu-debug.apk"
           fi
-          gh release create "${GITHUB_REF_NAME}" ${FILES} \
-            --title "Sururu ${GITHUB_REF_NAME}" \
-            --generate-notes
+          if gh release view "${GITHUB_REF_NAME}" >/dev/null 2>&1; then
+            gh release upload "${GITHUB_REF_NAME}" ${FILES} --clobber
+          else
+            gh release create "${GITHUB_REF_NAME}" ${FILES} \
+              --title "Sururu ${GITHUB_REF_NAME}" \
+              --generate-notes
+          fi
