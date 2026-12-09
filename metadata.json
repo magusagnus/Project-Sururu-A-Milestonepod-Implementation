@@ -1,0 +1,6 @@
+{
+  "name": "Sururu",
+  "description": "Milestone Pod & Zwift RunPod offline companion with BLE sync, biomechanics charts, and TCX/FIT export.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
