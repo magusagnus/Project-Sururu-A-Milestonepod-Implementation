@@ -58,6 +58,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.analysis.MilestoneAnalyzer
 import com.example.i18n.I18nManager
@@ -131,7 +132,7 @@ fun PodScreen(
     ) {
         item {
             Column(modifier = cardWidth, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text(i18n.t("page.pod"), style = MaterialTheme.typography.headlineMedium)
+                Text(i18n.t("page.pod"), style = MaterialTheme.typography.titleLarge)
                 Text(
                     text = i18n.t("pod.intro"),
                     style = MaterialTheme.typography.bodyMedium,
@@ -328,27 +329,30 @@ fun PodScreen(
                             OutlinedButton(
                                 onClick = { onTestLed(true, false) },
                                 enabled = enabled,
+                                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp),
                                 modifier = Modifier.weight(1f).testTag("led_green_btn")
                             ) {
                                 Box(Modifier.size(10.dp).clip(CircleShape).background(SururuChartColors.PodGreenLed))
                                 Spacer(Modifier.width(6.dp))
-                                Text(i18n.t("led.btn_green"))
+                                Text(i18n.t("led.btn_green"), maxLines = 1, overflow = TextOverflow.Ellipsis)
                             }
                             OutlinedButton(
                                 onClick = { onTestLed(false, true) },
                                 enabled = enabled,
+                                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp),
                                 modifier = Modifier.weight(1f).testTag("led_red_btn")
                             ) {
                                 Box(Modifier.size(10.dp).clip(CircleShape).background(SururuChartColors.PodRedLed))
                                 Spacer(Modifier.width(6.dp))
-                                Text(i18n.t("led.btn_red"))
+                                Text(i18n.t("led.btn_red"), maxLines = 1, overflow = TextOverflow.Ellipsis)
                             }
                             OutlinedButton(
                                 onClick = { onTestLed(true, true) },
                                 enabled = enabled,
+                                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp),
                                 modifier = Modifier.weight(1f).testTag("led_both_btn")
                             ) {
-                                Text(i18n.t("led.btn_both"))
+                                Text(i18n.t("led.btn_both"), maxLines = 1, overflow = TextOverflow.Ellipsis)
                             }
                         }
                     }
@@ -492,16 +496,20 @@ fun PodScreen(
                                             ) {
                                                 Text(
                                                     text = valStr,
-                                                    style = MaterialTheme.typography.titleLarge.copy(
+                                                    style = MaterialTheme.typography.titleMedium.copy(
                                                         fontWeight = FontWeight.ExtraBold,
                                                         fontFeatureSettings = "tnum"
                                                     ),
-                                                    color = cs.primary
+                                                    color = cs.primary,
+                                                    maxLines = 1,
+                                                    overflow = TextOverflow.Ellipsis
                                                 )
                                                 Text(
                                                     text = i18n.t("live.$k"),
                                                     style = MaterialTheme.typography.labelSmall,
-                                                    color = cs.onSurfaceVariant
+                                                    color = cs.onSurfaceVariant,
+                                                    maxLines = 1,
+                                                    overflow = TextOverflow.Ellipsis
                                                 )
                                             }
                                         }

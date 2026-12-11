@@ -41,7 +41,7 @@
   "page.splits": "Zwischenzeiten",
   "page.history": "Verlauf",
   "page.pod": "Pod",
-  "menu.open": "Daten öffnen (.bin oder .json)…",
+  "menu.open": "Daten öffnen",
   "menu.use_default": "Vom Pod heruntergeladene Daten verwenden",
   "menu.adjust": "Start und Ende der Aktivität anpassen…",
   "menu.save_chart": "Aktuelles Diagramm speichern…",

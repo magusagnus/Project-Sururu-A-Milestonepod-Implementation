@@ -176,9 +176,12 @@ fun ActivityScreen(
                         color = cs.onSurfaceVariant,
                         textAlign = TextAlign.Center
                     )
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
-                        modifier = Modifier.padding(top = 8.dp)
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally),
+                        verticalArrangement = Arrangement.spacedBy(10.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(top = 8.dp)
                     ) {
                         Button(
                             onClick = onSyncClick,
@@ -186,7 +189,12 @@ fun ActivityScreen(
                         ) {
                             Icon(Icons.Rounded.Sync, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(8.dp))
-                            Text(i18n.t("header.sync"))
+                            Text(
+                                text = i18n.t("header.sync"),
+                                maxLines = 1,
+                                softWrap = false,
+                                overflow = TextOverflow.Ellipsis
+                            )
                         }
                         OutlinedButton(
                             onClick = onOpenFileClick,
@@ -194,7 +202,12 @@ fun ActivityScreen(
                         ) {
                             Icon(Icons.Rounded.FileOpen, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(8.dp))
-                            Text(i18n.t("menu.open"))
+                            Text(
+                                text = i18n.t("menu.open"),
+                                maxLines = 1,
+                                softWrap = false,
+                                overflow = TextOverflow.Ellipsis
+                            )
                         }
                     }
                 }
@@ -253,7 +266,7 @@ fun ActivityScreen(
                             }
                             Text(
                                 text = i18n.fmtDateLong(a.inicioLocalSec),
-                                style = MaterialTheme.typography.headlineSmall,
+                                style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
                                 color = cs.onPrimaryContainer
                             )
                             Text(
@@ -269,7 +282,7 @@ fun ActivityScreen(
                             ) {
                                 Icon(Icons.Rounded.FilterList, contentDescription = null, modifier = Modifier.size(18.dp))
                                 Spacer(Modifier.width(6.dp))
-                                Text(i18n.t("sidebar.activities"))
+                                Text(i18n.t("sidebar.activities"), maxLines = 1, softWrap = false)
                             }
                         }
                     }
@@ -726,8 +739,8 @@ fun ActivityScreen(
             onDismissRequest = { statTipKey = null },
             shape = MaterialTheme.shapes.extraLarge,
             containerColor = cs.surfaceContainerHigh,
-            title = { Text(i18n.t("stat.$key.label")) },
-            text = { Text(i18n.t("stat.$key.tip")) },
+            title = { Text(i18n.t("stat.$key.label"), style = MaterialTheme.typography.titleLarge) },
+            text = { Text(i18n.t("stat.$key.tip"), style = MaterialTheme.typography.bodyMedium) },
             confirmButton = {
                 TextButton(onClick = { statTipKey = null }) { Text("OK") }
             }

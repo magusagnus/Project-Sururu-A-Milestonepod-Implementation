@@ -41,7 +41,7 @@
   "page.splits": "Parciais",
   "page.history": "Histórico",
   "page.pod": "Pod",
-  "menu.open": "Abrir dados (.bin ou .json)…",
+  "menu.open": "Abrir dados",
   "menu.use_default": "Usar os dados baixados do pod",
   "menu.adjust": "Ajustar início e fim da atividade…",
   "menu.save_chart": "Salvar gráfico atual…",

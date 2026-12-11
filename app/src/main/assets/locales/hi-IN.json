@@ -41,7 +41,7 @@
   "page.splits": "स्प्लिट",
   "page.history": "इतिहास",
   "page.pod": "Pod",
-  "menu.open": "डेटा खोलें (.bin या .json)…",
+  "menu.open": "डेटा खोलें",
   "menu.use_default": "Pod से डाउनलोड किया गया डेटा उपयोग करें",
   "menu.adjust": "गतिविधि का आरंभ और अंत समायोजित करें…",
   "menu.save_chart": "मौजूदा चार्ट सहेजें…",

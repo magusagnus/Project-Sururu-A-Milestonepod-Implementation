@@ -41,7 +41,7 @@
   "page.splits": "分段",
   "page.history": "历史",
   "page.pod": "Pod",
-  "menu.open": "打开数据（.bin 或 .json）…",
+  "menu.open": "打开数据",
   "menu.use_default": "使用从 Pod 下载的数据",
   "menu.adjust": "调整活动的开始和结束时间…",
   "menu.save_chart": "保存当前图表…",

@@ -401,7 +401,7 @@ fun SururuApp(vm: SururuViewModel = viewModel()) {
                             title = {
                                 Text(
                                     text = "Sururu",
-                                    style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.ExtraBold),
+                                    style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis
                                 )
@@ -925,8 +925,8 @@ fun SururuApp(vm: SururuViewModel = viewModel()) {
                         onDismissRequest = vm::dismissAlert,
                         shape = MaterialTheme.shapes.extraLarge,
                         containerColor = cs.surfaceContainerHigh,
-                        title = { Text(alert.title) },
-                        text = { Text(alert.detail) },
+                        title = { Text(alert.title, style = MaterialTheme.typography.titleLarge) },
+                        text = { Text(alert.detail, style = MaterialTheme.typography.bodyMedium) },
                         confirmButton = {
                             TextButton(onClick = vm::dismissAlert) { Text("OK") }
                         }

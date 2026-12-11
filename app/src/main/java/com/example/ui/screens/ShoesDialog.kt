@@ -380,14 +380,16 @@ private fun ShoeEditorDialog(
                 OutlinedTextField(
                     value = name,
                     onValueChange = { name = it },
-                    label = { Text(i18n.t("shoes.field_name")) },
+                    textStyle = MaterialTheme.typography.bodyMedium,
+                    label = { Text(i18n.t("shoes.field_name"), style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth().testTag("shoe_name_input")
                 )
                 OutlinedTextField(
                     value = brand,
                     onValueChange = { brand = it },
-                    label = { Text(i18n.t("shoes.field_brand")) },
+                    textStyle = MaterialTheme.typography.bodyMedium,
+                    label = { Text(i18n.t("shoes.field_brand"), style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth().testTag("shoe_brand_input")
                 )
@@ -395,7 +397,8 @@ private fun ShoeEditorDialog(
                     OutlinedTextField(
                         value = initialKm,
                         onValueChange = { initialKm = it },
-                        label = { Text(i18n.t("shoes.field_initial_km")) },
+                        textStyle = MaterialTheme.typography.bodyMedium,
+                        label = { Text(i18n.t("shoes.field_initial_km"), style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                         singleLine = true,
                         modifier = Modifier.weight(1f)
@@ -403,7 +406,8 @@ private fun ShoeEditorDialog(
                     OutlinedTextField(
                         value = maxKm,
                         onValueChange = { maxKm = it },
-                        label = { Text(i18n.t("shoes.field_max_km")) },
+                        textStyle = MaterialTheme.typography.bodyMedium,
+                        label = { Text(i18n.t("shoes.field_max_km"), style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                         singleLine = true,
                         modifier = Modifier.weight(1f)

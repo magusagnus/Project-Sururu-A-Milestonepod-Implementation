@@ -41,7 +41,7 @@
   "page.splits": "Отрезки",
   "page.history": "История",
   "page.pod": "Pod",
-  "menu.open": "Открыть данные (.bin или .json)…",
+  "menu.open": "Открыть данные",
   "menu.use_default": "Использовать данные, загруженные с Pod",
   "menu.adjust": "Изменить начало и конец активности…",
   "menu.save_chart": "Сохранить текущий график…",

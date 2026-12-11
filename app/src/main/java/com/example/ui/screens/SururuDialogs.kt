@@ -87,7 +87,15 @@ fun DropdownSelector(
             value = selectedText,
             onValueChange = {},
             readOnly = true,
-            label = { Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+            textStyle = MaterialTheme.typography.bodyMedium,
+            label = {
+                Text(
+                    text = label,
+                    style = MaterialTheme.typography.bodySmall,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            },
             trailingIcon = { Icon(Icons.Rounded.ArrowDropDown, contentDescription = null) },
             singleLine = true,
             modifier = Modifier.fillMaxWidth()
@@ -246,12 +254,13 @@ fun PreferencesDialog(
                 modifier = Modifier.verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                Text(i18n.t("prefs.profile"), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+                Text(i18n.t("prefs.profile"), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedTextField(
                         value = peso,
                         onValueChange = { peso = it },
-                        label = { Text(i18n.t("prefs.weight")) },
+                        textStyle = MaterialTheme.typography.bodyMedium,
+                        label = { Text(i18n.t("prefs.weight"), style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                         singleLine = true,
                         modifier = Modifier.weight(1f)
@@ -259,7 +268,8 @@ fun PreferencesDialog(
                     OutlinedTextField(
                         value = altura,
                         onValueChange = { altura = it },
-                        label = { Text(i18n.t("prefs.height")) },
+                        textStyle = MaterialTheme.typography.bodyMedium,
+                        label = { Text(i18n.t("prefs.height"), style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                         singleLine = true,
                         modifier = Modifier.weight(1f)
@@ -269,7 +279,8 @@ fun PreferencesDialog(
                     OutlinedTextField(
                         value = fuso,
                         onValueChange = { fuso = it },
-                        label = { Text(i18n.t("prefs.timezone")) },
+                        textStyle = MaterialTheme.typography.bodyMedium,
+                        label = { Text(i18n.t("prefs.timezone"), style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                         singleLine = true,
                         modifier = Modifier.weight(1f)
@@ -277,7 +288,8 @@ fun PreferencesDialog(
                     OutlinedTextField(
                         value = pausa,
                         onValueChange = { pausa = it },
-                        label = { Text(i18n.t("prefs.pause")) },
+                        textStyle = MaterialTheme.typography.bodyMedium,
+                        label = { Text(i18n.t("prefs.pause"), style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                         singleLine = true,
                         modifier = Modifier.weight(1f)
@@ -286,18 +298,33 @@ fun PreferencesDialog(
                 OutlinedTextField(
                     value = minDist,
                     onValueChange = { minDist = it },
-                    label = { Text(i18n.t("prefs.min_dist")) },
+                    textStyle = MaterialTheme.typography.bodyMedium,
+                    label = { Text(i18n.t("prefs.min_dist"), style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
 
                 Spacer(Modifier.height(4.dp))
-                Text(i18n.t("prefs.pod"), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+                Text(i18n.t("prefs.pod"), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
                 OutlinedTextField(
                     value = address,
                     onValueChange = { address = it },
-                    label = { Text(i18n.t("prefs.address")) },
+                    textStyle = MaterialTheme.typography.bodyMedium,
+                    label = {
+                        Text(
+                            text = i18n.t("prefs.address"),
+                            style = MaterialTheme.typography.bodySmall,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    },
+                    placeholder = {
+                        Text(
+                            text = "AA:BB:CC:DD:EE:FF",
+                            style = MaterialTheme.typography.bodyMedium
+                        )
+                    },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -305,7 +332,8 @@ fun PreferencesDialog(
                     OutlinedTextField(
                         value = batMin,
                         onValueChange = { batMin = it },
-                        label = { Text(i18n.t("prefs.battery_min")) },
+                        textStyle = MaterialTheme.typography.bodyMedium,
+                        label = { Text(i18n.t("prefs.battery_min"), style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                         singleLine = true,
                         modifier = Modifier.weight(1f)
@@ -313,7 +341,8 @@ fun PreferencesDialog(
                     OutlinedTextField(
                         value = ledSec,
                         onValueChange = { ledSec = it },
-                        label = { Text(i18n.t("prefs.led_seconds")) },
+                        textStyle = MaterialTheme.typography.bodyMedium,
+                        label = { Text(i18n.t("prefs.led_seconds"), style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                         singleLine = true,
                         modifier = Modifier.weight(1f)
@@ -321,7 +350,7 @@ fun PreferencesDialog(
                 }
 
                 Spacer(Modifier.height(4.dp))
-                Text(i18n.t("prefs.appearance"), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+                Text(i18n.t("prefs.appearance"), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
                 DropdownSelector(
                     label = i18n.t("prefs.theme"),
                     options = themeLabels,
@@ -565,14 +594,16 @@ fun AdjustActivityDialog(
                 OutlinedTextField(
                     value = startText,
                     onValueChange = { startText = it },
-                    label = { Text(i18n.t("adjust.start")) },
+                    textStyle = MaterialTheme.typography.bodyMedium,
+                    label = { Text(i18n.t("adjust.start"), style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth().testTag("adjust_start_input")
                 )
                 OutlinedTextField(
                     value = endText,
                     onValueChange = { endText = it },
-                    label = { Text(i18n.t("adjust.end")) },
+                    textStyle = MaterialTheme.typography.bodyMedium,
+                    label = { Text(i18n.t("adjust.end"), style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth().testTag("adjust_end_input")
                 )
@@ -610,8 +641,8 @@ fun AboutDialog(
         onDismissRequest = onDismiss,
         shape = MaterialTheme.shapes.extraLarge,
         containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-        title = { Text("Sururu · v1.0") },
-        text = { Text(i18n.t("about.comments")) },
+        title = { Text("Sururu · v1.0", style = MaterialTheme.typography.titleLarge) },
+        text = { Text(i18n.t("about.comments"), style = MaterialTheme.typography.bodyMedium) },
         confirmButton = {
             TextButton(onClick = onDismiss) {
                 Text("OK")

@@ -100,7 +100,7 @@ fun OverlaidSeriesChart(
         ) {
             Text(
                 text = if (x.isNotEmpty()) i18n.t("chart.pick_series") else i18n.t("chart.no_data"),
-                style = MaterialTheme.typography.bodyLarge,
+                style = MaterialTheme.typography.bodyMedium,
                 color = cs.onSurfaceVariant
             )
         }

@@ -41,7 +41,7 @@
   "page.splits": "المقاطع",
   "page.history": "السجل",
   "page.pod": "Pod",
-  "menu.open": "فتح البيانات (.bin أو .json)…",
+  "menu.open": "فتح البيانات",
   "menu.use_default": "استخدام البيانات المنزّلة من Pod",
   "menu.adjust": "ضبط بداية النشاط ونهايته…",
   "menu.save_chart": "حفظ الرسم البياني الحالي…",
