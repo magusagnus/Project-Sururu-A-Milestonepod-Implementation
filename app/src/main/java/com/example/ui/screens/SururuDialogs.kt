@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -637,12 +638,37 @@ fun AboutDialog(
     i18n: I18nManager,
     onDismiss: () -> Unit
 ) {
+    val cs = MaterialTheme.colorScheme
     AlertDialog(
         onDismissRequest = onDismiss,
         shape = MaterialTheme.shapes.extraLarge,
-        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-        title = { Text("Sururu · v1.0", style = MaterialTheme.typography.titleLarge) },
-        text = { Text(i18n.t("about.comments"), style = MaterialTheme.typography.bodyMedium) },
+        containerColor = cs.surfaceContainerHigh,
+        title = {
+            Text(
+                text = "Sururu",
+                style = MaterialTheme.typography.titleLarge
+            )
+        },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Surface(
+                    color = cs.primaryContainer,
+                    shape = CircleShape
+                ) {
+                    Text(
+                        text = i18n.t("about.version"),
+                        style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+                        color = cs.onPrimaryContainer,
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                    )
+                }
+                Text(
+                    text = i18n.t("about.comments"),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = cs.onSurfaceVariant
+                )
+            }
+        },
         confirmButton = {
             TextButton(onClick = onDismiss) {
                 Text("OK")
