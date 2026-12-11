@@ -19,11 +19,12 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.DirectionsRun
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Archive
+import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.DeleteOutline
-import androidx.compose.material.icons.rounded.DirectionsRun
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.StarOutline
@@ -38,6 +39,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -114,12 +116,14 @@ fun ShoesDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
+        shape = MaterialTheme.shapes.extraLarge,
+        containerColor = cs.surfaceContainerHigh,
         title = {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                Icon(Icons.Rounded.DirectionsRun, contentDescription = null, tint = cs.primary)
+                Icon(Icons.AutoMirrored.Rounded.DirectionsRun, contentDescription = null, tint = cs.primary)
                 Text(i18n.t("shoes.title"))
             }
         },
@@ -365,6 +369,8 @@ private fun ShoeEditorDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
+        shape = MaterialTheme.shapes.extraLarge,
+        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
         title = { Text(i18n.t(if (initial == null) "shoes.add_btn" else "shoes.edit")) },
         text = {
             Column(
@@ -412,7 +418,19 @@ private fun ShoeEditorDialog(
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
                     Text(i18n.t("shoes.set_default"), style = MaterialTheme.typography.bodyMedium)
-                    Switch(checked = makeDefault, onCheckedChange = { makeDefault = it })
+                    Switch(
+                        checked = makeDefault,
+                        onCheckedChange = { makeDefault = it },
+                        thumbContent = if (makeDefault) {
+                            {
+                                Icon(
+                                    imageVector = Icons.Rounded.Check,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(SwitchDefaults.IconSize)
+                                )
+                            }
+                        } else null
+                    )
                 }
             }
         },
@@ -458,6 +476,8 @@ fun AssignShoeDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
+        shape = MaterialTheme.shapes.extraLarge,
+        containerColor = cs.surfaceContainerHigh,
         title = { Text(i18n.t("shoes.assign_title")) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {

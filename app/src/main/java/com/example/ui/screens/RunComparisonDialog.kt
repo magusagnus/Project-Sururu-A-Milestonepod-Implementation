@@ -14,8 +14,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.CompareArrows
 import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.CompareArrows
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -27,6 +27,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -99,15 +100,20 @@ fun RunComparisonDialog(
     ) {
         Surface(
             color = cs.surface,
-            shape = RoundedCornerShape(24.dp),
+            shape = MaterialTheme.shapes.extraLarge,
             modifier = Modifier
                 .padding(12.dp)
                 .widthIn(max = 980.dp)
                 .fillMaxSize()
         ) {
             Scaffold(
+                containerColor = cs.surface,
                 topBar = {
                     TopAppBar(
+                        colors = TopAppBarDefaults.topAppBarColors(
+                            containerColor = cs.surfaceContainerLow,
+                            titleContentColor = cs.onSurface
+                        ),
                         navigationIcon = {
                             IconButton(
                                 onClick = onDismiss,
@@ -121,7 +127,7 @@ fun RunComparisonDialog(
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
-                                Icon(Icons.Rounded.CompareArrows, contentDescription = null, tint = cs.primary)
+                                Icon(Icons.AutoMirrored.Rounded.CompareArrows, contentDescription = null, tint = cs.primary)
                                 Text(i18n.t("compare.title"), maxLines = 1, overflow = TextOverflow.Ellipsis)
                             }
                         },

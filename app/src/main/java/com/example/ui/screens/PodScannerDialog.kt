@@ -16,8 +16,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.BluetoothSearching
 import androidx.compose.material.icons.rounded.Bluetooth
-import androidx.compose.material.icons.rounded.BluetoothSearching
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Refresh
@@ -38,12 +38,12 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.input.pointer.PointerIcon
 import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.i18n.I18nManager
 import com.example.pod.ScannedPod
+import com.example.ui.theme.JetBrainsMono
 
 @Composable
 fun PodScannerDialog(
@@ -63,12 +63,14 @@ fun PodScannerDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
+        shape = MaterialTheme.shapes.extraLarge,
+        containerColor = cs.surfaceContainerHigh,
         title = {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                Icon(Icons.Rounded.BluetoothSearching, contentDescription = null, tint = cs.primary)
+                Icon(Icons.AutoMirrored.Rounded.BluetoothSearching, contentDescription = null, tint = cs.primary)
                 Text(i18n.t("pod.scan_title"))
             }
         },
@@ -99,7 +101,7 @@ fun PodScannerDialog(
                                 )
                                 Text(
                                     text = savedAddress,
-                                    style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace),
+                                    style = MaterialTheme.typography.bodySmall.copy(fontFamily = JetBrainsMono),
                                     color = cs.onSecondaryContainer
                                 )
                             }
@@ -239,7 +241,7 @@ fun PodScannerDialog(
                                         }
                                         Text(
                                             text = pod.address,
-                                            style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace),
+                                            style = MaterialTheme.typography.bodySmall.copy(fontFamily = JetBrainsMono),
                                             color = cs.onSurfaceVariant
                                         )
                                     }

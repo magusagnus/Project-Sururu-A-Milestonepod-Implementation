@@ -2,6 +2,8 @@ package com.example.ui.screens
 
 import android.os.Build
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -9,9 +11,11 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
@@ -20,6 +24,12 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ArrowDropDown
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -34,6 +44,7 @@ import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -48,10 +59,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.example.R
 import com.example.analysis.ActivityData
 import com.example.analysis.MilestoneAnalyzer
 import com.example.data.SururuPrefs
 import com.example.i18n.I18nManager
+import com.example.ui.AppIconManager
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -86,7 +99,9 @@ fun DropdownSelector(
         )
         DropdownMenu(
             expanded = expanded,
-            onDismissRequest = { expanded = false }
+            onDismissRequest = { expanded = false },
+            shape = MaterialTheme.shapes.medium,
+            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh
         ) {
             options.forEachIndexed { idx, opt ->
                 DropdownMenuItem(
@@ -210,6 +225,7 @@ fun PreferencesDialog(
     var ledSec by remember { mutableStateOf(prefs.ledSegundos.toString()) }
     var tema by remember { mutableStateOf(prefs.tema) }
     var coresDinamicas by remember { mutableStateOf(prefs.coresDinamicas) }
+    var icone by remember { mutableStateOf(AppIconManager.normalize(prefs.icone)) }
     var idioma by remember { mutableStateOf(prefs.idioma) }
 
     val themeCodes = listOf("auto", "claro", "escuro")
@@ -222,6 +238,8 @@ fun PreferencesDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
+        shape = MaterialTheme.shapes.extraLarge,
+        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
         title = { Text(i18n.t("prefs.title")) },
         text = {
             Column(
@@ -345,9 +363,134 @@ fun PreferencesDialog(
                             checked = coresDinamicas && supportsDynamic,
                             onCheckedChange = { if (supportsDynamic) coresDinamicas = it },
                             enabled = supportsDynamic,
+                            thumbContent = if (coresDinamicas && supportsDynamic) {
+                                {
+                                    Icon(
+                                        imageVector = Icons.Rounded.Check,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(SwitchDefaults.IconSize)
+                                    )
+                                }
+                            } else null,
                             modifier = Modifier.testTag("prefs_dynamic_color_switch")
                         )
                     }
+                }
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text(
+                        text = i18n.t("prefs.icon"),
+                        style = MaterialTheme.typography.bodyMedium,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        val adaptiveSelected = icone == AppIconManager.ICON_ADAPTIVE
+                        val classicSelected = icone == AppIconManager.ICON_CLASSIC
+                        Surface(
+                            color = if (adaptiveSelected) {
+                                MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f)
+                            } else {
+                                MaterialTheme.colorScheme.surfaceContainerLow
+                            },
+                            shape = RoundedCornerShape(14.dp),
+                            border = BorderStroke(
+                                width = if (adaptiveSelected) 2.dp else 1.dp,
+                                color = if (adaptiveSelected) {
+                                    MaterialTheme.colorScheme.primary
+                                } else {
+                                    MaterialTheme.colorScheme.outlineVariant
+                                }
+                            ),
+                            modifier = Modifier
+                                .weight(1f)
+                                .clickable { icone = AppIconManager.ICON_ADAPTIVE }
+                                .testTag("prefs_icon_adaptive")
+                        ) {
+                            Column(
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 10.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                Box(
+                                    modifier = Modifier
+                                        .size(48.dp)
+                                        .clip(RoundedCornerShape(12.dp))
+                                        .background(MaterialTheme.colorScheme.primaryContainer),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Image(
+                                        painter = painterResource(R.drawable.ic_launcher_monochrome),
+                                        contentDescription = i18n.t("prefs.icon_adaptive"),
+                                        colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.onPrimaryContainer),
+                                        modifier = Modifier.size(64.dp)
+                                    )
+                                }
+                                Text(
+                                    text = i18n.t("prefs.icon_adaptive"),
+                                    style = MaterialTheme.typography.labelMedium,
+                                    fontWeight = if (adaptiveSelected) FontWeight.Bold else FontWeight.Medium,
+                                    textAlign = TextAlign.Center,
+                                    maxLines = 2,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
+                        }
+                        Surface(
+                            color = if (classicSelected) {
+                                MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f)
+                            } else {
+                                MaterialTheme.colorScheme.surfaceContainerLow
+                            },
+                            shape = RoundedCornerShape(14.dp),
+                            border = BorderStroke(
+                                width = if (classicSelected) 2.dp else 1.dp,
+                                color = if (classicSelected) {
+                                    MaterialTheme.colorScheme.primary
+                                } else {
+                                    MaterialTheme.colorScheme.outlineVariant
+                                }
+                            ),
+                            modifier = Modifier
+                                .weight(1f)
+                                .clickable { icone = AppIconManager.ICON_CLASSIC }
+                                .testTag("prefs_icon_classic")
+                        ) {
+                            Column(
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 10.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                Box(
+                                    modifier = Modifier
+                                        .size(48.dp)
+                                        .clip(RoundedCornerShape(12.dp)),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Image(
+                                        painter = painterResource(R.drawable.ic_sururu_foreground_1796774099811),
+                                        contentDescription = i18n.t("prefs.icon_classic"),
+                                        contentScale = ContentScale.Crop,
+                                        modifier = Modifier.fillMaxSize()
+                                    )
+                                }
+                                Text(
+                                    text = i18n.t("prefs.icon_classic"),
+                                    style = MaterialTheme.typography.labelMedium,
+                                    fontWeight = if (classicSelected) FontWeight.Bold else FontWeight.Medium,
+                                    textAlign = TextAlign.Center,
+                                    maxLines = 2,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
+                        }
+                    }
+                    Text(
+                        text = i18n.t("prefs.icon_tip"),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
                 }
                 DropdownSelector(
                     label = i18n.t("prefs.language"),
@@ -372,6 +515,7 @@ fun PreferencesDialog(
                         ledSegundos = ledSec.toIntOrNull()?.coerceIn(1, 60) ?: prefs.ledSegundos,
                         tema = tema,
                         coresDinamicas = coresDinamicas,
+                        icone = icone,
                         idioma = idioma
                     )
                     onSave(updated)
@@ -412,6 +556,8 @@ fun AdjustActivityDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
+        shape = MaterialTheme.shapes.extraLarge,
+        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
         title = { Text(i18n.t("adjust.title")) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -462,6 +608,8 @@ fun AboutDialog(
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
+        shape = MaterialTheme.shapes.extraLarge,
+        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
         title = { Text("Sururu · v1.0") },
         text = { Text(i18n.t("about.comments")) },
         confirmButton = {

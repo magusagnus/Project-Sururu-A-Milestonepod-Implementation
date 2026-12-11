@@ -1,6 +1,7 @@
 package com.example
 
 import android.Manifest
+import android.app.Activity
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
@@ -12,6 +13,8 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.RequiresApi
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -28,14 +31,31 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Bluetooth
-import androidx.compose.material.icons.rounded.CalendarMonth
-import androidx.compose.material.icons.rounded.DirectionsRun
-import androidx.compose.material.icons.rounded.FormatListBulleted
+import androidx.compose.material.icons.automirrored.filled.DirectionsRun
+import androidx.compose.material.icons.automirrored.filled.FormatListBulleted
+import androidx.compose.material.icons.automirrored.outlined.CompareArrows
+import androidx.compose.material.icons.automirrored.outlined.DirectionsRun
+import androidx.compose.material.icons.automirrored.outlined.FormatListBulleted
+import androidx.compose.material.icons.filled.Bluetooth
+import androidx.compose.material.icons.filled.CalendarMonth
+import androidx.compose.material.icons.outlined.Bluetooth
+import androidx.compose.material.icons.outlined.CalendarMonth
+import androidx.compose.material.icons.outlined.CreateNewFolder
+import androidx.compose.material.icons.outlined.FavoriteBorder
+import androidx.compose.material.icons.outlined.Fitbit
+import androidx.compose.material.icons.outlined.FolderOpen
+import androidx.compose.material.icons.outlined.Image
+import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.outlined.PictureAsPdf
+import androidx.compose.material.icons.outlined.Restore
+import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material.icons.outlined.Share
+import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material.icons.rounded.Menu
 import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.Sync
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -44,22 +64,28 @@ import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.NavigationRail
 import androidx.compose.material3.NavigationRailItem
+import androidx.compose.material3.NavigationRailItemDefaults
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Snackbar
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -67,14 +93,18 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
+import androidx.core.view.WindowCompat
 import androidx.health.connect.client.PermissionController
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -87,6 +117,7 @@ import com.example.ui.screens.ActivitySidebarPane
 import com.example.ui.screens.AdjustActivityDialog
 import com.example.ui.screens.AssignShoeDialog
 import com.example.ui.screens.HistoryScreen
+import com.example.ui.screens.LiveRecordingSaveDialog
 import com.example.ui.screens.PodScannerDialog
 import com.example.ui.screens.PodScreen
 import com.example.ui.screens.PreferencesDialog
@@ -194,6 +225,18 @@ fun SururuApp(vm: SururuViewModel = viewModel()) {
         if (uri != null) vm.exportAllToTree(uri)
     }
 
+    val exportLiveTcxLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.CreateDocument("application/xml")
+    ) { uri ->
+        if (uri != null) vm.exportRecordedLiveTcx(uri)
+    }
+
+    val exportLiveFitLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.CreateDocument("application/octet-stream")
+    ) { uri ->
+        if (uri != null) vm.exportRecordedLiveFit(uri)
+    }
+
     var pendingLiveAfterNotif by remember { mutableStateOf(false) }
     val notifPermLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission()
@@ -257,6 +300,19 @@ fun SururuApp(vm: SururuViewModel = viewModel()) {
         vm.selectTab(SururuTab.ACTIVITY)
     }
 
+    val view = LocalView.current
+    if (!view.isInEditMode) {
+        DisposableEffect(view, isDark) {
+            val window = (view.context as? Activity)?.window
+            if (window != null) {
+                val controller = WindowCompat.getInsetsController(window, view)
+                controller.isAppearanceLightStatusBars = !isDark
+                controller.isAppearanceLightNavigationBars = !isDark
+            }
+            onDispose {}
+        }
+    }
+
     val layoutDir = if (state.isRtl) LayoutDirection.Rtl else LayoutDirection.Ltr
 
     CompositionLocalProvider(LocalLayoutDirection provides layoutDir) {
@@ -264,24 +320,67 @@ fun SururuApp(vm: SururuViewModel = viewModel()) {
             themeMode = state.prefs.tema,
             dynamicColor = state.prefs.coresDinamicas
         ) {
+            val cs = MaterialTheme.colorScheme
+            val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
+
             BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
                 val showNavRail = maxWidth >= 600.dp
                 val showMasterDetail = maxWidth >= 840.dp
 
                 val tabs = remember(state.langVersion) {
                     listOf(
-                        Triple(SururuTab.ACTIVITY, i18n.t("page.activity"), Icons.Rounded.DirectionsRun),
-                        Triple(SururuTab.SPLITS, i18n.t("page.splits"), Icons.Rounded.FormatListBulleted),
-                        Triple(SururuTab.HISTORY, i18n.t("page.history"), Icons.Rounded.CalendarMonth),
-                        Triple(SururuTab.POD, i18n.t("page.pod"), Icons.Rounded.Bluetooth)
+                        SururuNavDest(
+                            tab = SururuTab.ACTIVITY,
+                            label = i18n.t("page.activity"),
+                            selectedIcon = Icons.AutoMirrored.Filled.DirectionsRun,
+                            unselectedIcon = Icons.AutoMirrored.Outlined.DirectionsRun
+                        ),
+                        SururuNavDest(
+                            tab = SururuTab.SPLITS,
+                            label = i18n.t("page.splits"),
+                            selectedIcon = Icons.AutoMirrored.Filled.FormatListBulleted,
+                            unselectedIcon = Icons.AutoMirrored.Outlined.FormatListBulleted
+                        ),
+                        SururuNavDest(
+                            tab = SururuTab.HISTORY,
+                            label = i18n.t("page.history"),
+                            selectedIcon = Icons.Filled.CalendarMonth,
+                            unselectedIcon = Icons.Outlined.CalendarMonth
+                        ),
+                        SururuNavDest(
+                            tab = SururuTab.POD,
+                            label = i18n.t("page.pod"),
+                            selectedIcon = Icons.Filled.Bluetooth,
+                            unselectedIcon = Icons.Outlined.Bluetooth
+                        )
                     )
                 }
 
                 Scaffold(
+                    modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
+                    containerColor = cs.surface,
                     contentWindowInsets = WindowInsets.safeDrawing,
-                    snackbarHost = { SnackbarHost(snackbarHostState) },
+                    snackbarHost = {
+                        SnackbarHost(snackbarHostState) { data ->
+                            Snackbar(
+                                snackbarData = data,
+                                shape = MaterialTheme.shapes.medium,
+                                containerColor = cs.inverseSurface,
+                                contentColor = cs.inverseOnSurface,
+                                actionColor = cs.inversePrimary
+                            )
+                        }
+                    },
                     topBar = {
                         TopAppBar(
+                            scrollBehavior = scrollBehavior,
+                            colors = TopAppBarDefaults.topAppBarColors(
+                                containerColor = cs.surface,
+                                scrolledContainerColor = cs.surfaceContainer,
+                                titleContentColor = cs.onSurface,
+                                actionIconContentColor = cs.onSurfaceVariant,
+                                navigationIconContentColor = cs.onSurface
+                            ),
                             navigationIcon = {
                                 val acts = state.dataset?.acts.orEmpty()
                                 if (acts.isNotEmpty() && (state.activeTab == SururuTab.ACTIVITY || state.activeTab == SururuTab.SPLITS)) {
@@ -302,7 +401,7 @@ fun SururuApp(vm: SururuViewModel = viewModel()) {
                             title = {
                                 Text(
                                     text = "Sururu",
-                                    fontWeight = FontWeight.ExtraBold,
+                                    style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.ExtraBold),
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis
                                 )
@@ -332,9 +431,12 @@ fun SururuApp(vm: SururuViewModel = viewModel()) {
                                     }
                                     DropdownMenu(
                                         expanded = menuExpanded,
-                                        onDismissRequest = { menuExpanded = false }
+                                        onDismissRequest = { menuExpanded = false },
+                                        shape = MaterialTheme.shapes.medium,
+                                        containerColor = cs.surfaceContainerHigh
                                     ) {
                                         DropdownMenuItem(
+                                            leadingIcon = { Icon(Icons.Outlined.FolderOpen, contentDescription = null) },
                                             text = { Text(i18n.t("menu.open")) },
                                             onClick = {
                                                 menuExpanded = false
@@ -342,6 +444,7 @@ fun SururuApp(vm: SururuViewModel = viewModel()) {
                                             }
                                         )
                                         DropdownMenuItem(
+                                            leadingIcon = { Icon(Icons.Outlined.Restore, contentDescription = null) },
                                             text = { Text(i18n.t("menu.use_default")) },
                                             onClick = {
                                                 menuExpanded = false
@@ -350,6 +453,7 @@ fun SururuApp(vm: SururuViewModel = viewModel()) {
                                         )
                                         HorizontalDivider()
                                         DropdownMenuItem(
+                                            leadingIcon = { Icon(Icons.Outlined.Tune, contentDescription = null) },
                                             text = { Text(i18n.t("menu.adjust")) },
                                             onClick = {
                                                 menuExpanded = false
@@ -361,6 +465,7 @@ fun SururuApp(vm: SururuViewModel = viewModel()) {
                                             }
                                         )
                                         DropdownMenuItem(
+                                            leadingIcon = { Icon(Icons.Outlined.Image, contentDescription = null) },
                                             text = { Text(i18n.t("menu.save_chart")) },
                                             onClick = {
                                                 menuExpanded = false
@@ -372,6 +477,7 @@ fun SururuApp(vm: SururuViewModel = viewModel()) {
                                             }
                                         )
                                         DropdownMenuItem(
+                                            leadingIcon = { Icon(Icons.Outlined.Fitbit, contentDescription = null) },
                                             text = { Text(i18n.t("menu.export_tcx")) },
                                             onClick = {
                                                 menuExpanded = false
@@ -381,6 +487,7 @@ fun SururuApp(vm: SururuViewModel = viewModel()) {
                                             }
                                         )
                                         DropdownMenuItem(
+                                            leadingIcon = { Icon(Icons.Outlined.Fitbit, contentDescription = null) },
                                             text = { Text(i18n.t("menu.export_fit")) },
                                             onClick = {
                                                 menuExpanded = false
@@ -390,6 +497,7 @@ fun SururuApp(vm: SururuViewModel = viewModel()) {
                                             }
                                         )
                                         DropdownMenuItem(
+                                            leadingIcon = { Icon(Icons.Outlined.Image, contentDescription = null) },
                                             text = { Text(i18n.t("menu.export_png")) },
                                             onClick = {
                                                 menuExpanded = false
@@ -399,6 +507,7 @@ fun SururuApp(vm: SururuViewModel = viewModel()) {
                                             }
                                         )
                                         DropdownMenuItem(
+                                            leadingIcon = { Icon(Icons.Outlined.PictureAsPdf, contentDescription = null) },
                                             text = { Text(i18n.t("menu.export_pdf")) },
                                             onClick = {
                                                 menuExpanded = false
@@ -408,6 +517,7 @@ fun SururuApp(vm: SururuViewModel = viewModel()) {
                                             }
                                         )
                                         DropdownMenuItem(
+                                            leadingIcon = { Icon(Icons.Outlined.Share, contentDescription = null) },
                                             text = { Text(i18n.t("menu.share_pdf")) },
                                             onClick = {
                                                 menuExpanded = false
@@ -415,6 +525,7 @@ fun SururuApp(vm: SururuViewModel = viewModel()) {
                                             }
                                         )
                                         DropdownMenuItem(
+                                            leadingIcon = { Icon(Icons.Outlined.CreateNewFolder, contentDescription = null) },
                                             text = { Text(i18n.t("menu.export_all")) },
                                             onClick = {
                                                 menuExpanded = false
@@ -424,6 +535,7 @@ fun SururuApp(vm: SururuViewModel = viewModel()) {
                                         )
                                         HorizontalDivider()
                                         DropdownMenuItem(
+                                            leadingIcon = { Icon(Icons.AutoMirrored.Outlined.CompareArrows, contentDescription = null) },
                                             text = { Text(i18n.t("menu.compare")) },
                                             onClick = {
                                                 menuExpanded = false
@@ -436,6 +548,7 @@ fun SururuApp(vm: SururuViewModel = viewModel()) {
                                             }
                                         )
                                         DropdownMenuItem(
+                                            leadingIcon = { Icon(Icons.AutoMirrored.Outlined.DirectionsRun, contentDescription = null) },
                                             text = { Text(i18n.t("menu.shoes")) },
                                             onClick = {
                                                 menuExpanded = false
@@ -444,6 +557,7 @@ fun SururuApp(vm: SururuViewModel = viewModel()) {
                                         )
                                         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
                                             DropdownMenuItem(
+                                                leadingIcon = { Icon(Icons.Outlined.FavoriteBorder, contentDescription = null) },
                                                 text = { Text(i18n.t("menu.health_connect")) },
                                                 onClick = {
                                                     menuExpanded = false
@@ -453,6 +567,7 @@ fun SururuApp(vm: SururuViewModel = viewModel()) {
                                         }
                                         HorizontalDivider()
                                         DropdownMenuItem(
+                                            leadingIcon = { Icon(Icons.Outlined.Settings, contentDescription = null) },
                                             text = { Text(i18n.t("menu.prefs")) },
                                             onClick = {
                                                 menuExpanded = false
@@ -460,6 +575,7 @@ fun SururuApp(vm: SururuViewModel = viewModel()) {
                                             }
                                         )
                                         DropdownMenuItem(
+                                            leadingIcon = { Icon(Icons.Outlined.Info, contentDescription = null) },
                                             text = { Text(i18n.t("menu.about")) },
                                             onClick = {
                                                 menuExpanded = false
@@ -475,40 +591,65 @@ fun SururuApp(vm: SururuViewModel = viewModel()) {
                         Column {
                             AnimatedVisibility(visible = state.isBusy) {
                                 Surface(
-                                    color = MaterialTheme.colorScheme.secondaryContainer,
+                                    color = cs.surfaceContainerHighest,
                                     modifier = Modifier.fillMaxWidth()
                                 ) {
-                                    Row(
-                                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
-                                        verticalAlignment = Alignment.CenterVertically,
-                                        horizontalArrangement = Arrangement.spacedBy(12.dp)
-                                    ) {
-                                        CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.5.dp)
-                                        Text(
-                                            text = state.busyDetail ?: state.busyTitle.orEmpty(),
-                                            style = MaterialTheme.typography.bodySmall,
-                                            maxLines = 1,
-                                            overflow = TextOverflow.Ellipsis,
-                                            modifier = Modifier.weight(1f)
-                                        )
-                                        TextButton(
-                                            onClick = { vm.cancelTask() },
-                                            modifier = Modifier.testTag("busy_cancel_btn")
+                                    Column {
+                                        LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                                        Row(
+                                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            horizontalArrangement = Arrangement.spacedBy(12.dp)
                                         ) {
-                                            Text(i18n.t("busy.cancel"))
+                                            CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.5.dp)
+                                            Text(
+                                                text = state.busyDetail ?: state.busyTitle.orEmpty(),
+                                                style = MaterialTheme.typography.bodySmall,
+                                                color = cs.onSurface,
+                                                maxLines = 1,
+                                                overflow = TextOverflow.Ellipsis,
+                                                modifier = Modifier.weight(1f)
+                                            )
+                                            FilledTonalButton(
+                                                onClick = { vm.cancelTask() },
+                                                modifier = Modifier.testTag("busy_cancel_btn")
+                                            ) {
+                                                Text(i18n.t("busy.cancel"))
+                                            }
                                         }
                                     }
                                 }
                             }
                             if (!showNavRail) {
-                                NavigationBar {
-                                    tabs.forEach { (tab, label, icon) ->
+                                NavigationBar(
+                                    containerColor = cs.surfaceContainer
+                                ) {
+                                    tabs.forEach { dest ->
+                                        val isSelected = state.activeTab == dest.tab
                                         NavigationBarItem(
-                                            selected = state.activeTab == tab,
-                                            onClick = { vm.selectTab(tab) },
-                                            icon = { Icon(icon, contentDescription = label) },
-                                            label = { Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                                            modifier = Modifier.testTag("nav_tab_${tab.name.lowercase()}")
+                                            selected = isSelected,
+                                            onClick = { vm.selectTab(dest.tab) },
+                                            icon = {
+                                                Icon(
+                                                    imageVector = if (isSelected) dest.selectedIcon else dest.unselectedIcon,
+                                                    contentDescription = dest.label
+                                                )
+                                            },
+                                            label = {
+                                                Text(
+                                                    text = dest.label,
+                                                    maxLines = 1,
+                                                    overflow = TextOverflow.Ellipsis
+                                                )
+                                            },
+                                            colors = NavigationBarItemDefaults.colors(
+                                                indicatorColor = cs.secondaryContainer,
+                                                selectedIconColor = cs.onSecondaryContainer,
+                                                selectedTextColor = cs.onSurface,
+                                                unselectedIconColor = cs.onSurfaceVariant,
+                                                unselectedTextColor = cs.onSurfaceVariant
+                                            ),
+                                            modifier = Modifier.testTag("nav_tab_${dest.tab.name.lowercase()}")
                                         )
                                     }
                                 }
@@ -522,14 +663,30 @@ fun SururuApp(vm: SururuViewModel = viewModel()) {
                             .padding(innerPadding)
                     ) {
                         if (showNavRail) {
-                            NavigationRail {
-                                tabs.forEach { (tab, label, icon) ->
+                            NavigationRail(
+                                containerColor = cs.surfaceContainerLow
+                            ) {
+                                Spacer(Modifier.size(8.dp))
+                                tabs.forEach { dest ->
+                                    val isSelected = state.activeTab == dest.tab
                                     NavigationRailItem(
-                                        selected = state.activeTab == tab,
-                                        onClick = { vm.selectTab(tab) },
-                                        icon = { Icon(icon, contentDescription = label) },
-                                        label = { Text(label, maxLines = 1) },
-                                        modifier = Modifier.testTag("rail_tab_${tab.name.lowercase()}")
+                                        selected = isSelected,
+                                        onClick = { vm.selectTab(dest.tab) },
+                                        icon = {
+                                            Icon(
+                                                imageVector = if (isSelected) dest.selectedIcon else dest.unselectedIcon,
+                                                contentDescription = dest.label
+                                            )
+                                        },
+                                        label = { Text(dest.label, maxLines = 1) },
+                                        colors = NavigationRailItemDefaults.colors(
+                                            indicatorColor = cs.secondaryContainer,
+                                            selectedIconColor = cs.onSecondaryContainer,
+                                            selectedTextColor = cs.onSurface,
+                                            unselectedIconColor = cs.onSurfaceVariant,
+                                            unselectedTextColor = cs.onSurfaceVariant
+                                        ),
+                                        modifier = Modifier.testTag("rail_tab_${dest.tab.name.lowercase()}")
                                     )
                                 }
                             }
@@ -537,7 +694,7 @@ fun SururuApp(vm: SururuViewModel = viewModel()) {
                             if (showMasterDetail && showDesktopSidebar && acts.isNotEmpty() &&
                                 (state.activeTab == SururuTab.ACTIVITY || state.activeTab == SururuTab.SPLITS)
                             ) {
-                                VerticalDivider()
+                                VerticalDivider(color = cs.outlineVariant)
                                 ActivitySidebarPane(
                                     acts = acts,
                                     selectedActivity = state.selectedActivity,
@@ -547,12 +704,17 @@ fun SururuApp(vm: SururuViewModel = viewModel()) {
                                     i18n = i18n,
                                     modifier = Modifier.width(290.dp).fillMaxHeight()
                                 )
-                                VerticalDivider()
+                                VerticalDivider(color = cs.outlineVariant)
                             }
                         }
 
-                        Box(modifier = Modifier.weight(1f).fillMaxHeight()) {
-                            when (state.activeTab) {
+                        Crossfade(
+                            targetState = state.activeTab,
+                            animationSpec = tween(220),
+                            label = "sururu_tab_crossfade",
+                            modifier = Modifier.weight(1f).fillMaxHeight()
+                        ) { activeTab ->
+                            when (activeTab) {
                                 SururuTab.ACTIVITY -> {
                                     val selAct = state.selectedActivity
                                     val assignedShoe = selAct?.let { vm.resolvedShoeFor(it) }
@@ -618,6 +780,7 @@ fun SururuApp(vm: SururuViewModel = viewModel()) {
                                     onCheckStatus = { runWithBlePermission { vm.checkPodStatus() } },
                                     onTestLed = { g, r -> runWithBlePermission { vm.testLeds(g, r) } },
                                     onToggleLive = { startLiveWithPermissions() },
+                                    onToggleLiveRecord = vm::setLiveRecordEnabled,
                                     onOpenScanner = { runWithBlePermission { vm.openPodScanner() } },
                                     onCopyLog = vm::copyLog
                                 )
@@ -628,7 +791,12 @@ fun SururuApp(vm: SururuViewModel = viewModel()) {
 
                 if (showActivitySheet) {
                     val acts = state.dataset?.acts.orEmpty()
-                    ModalBottomSheet(onDismissRequest = { showActivitySheet = false }) {
+                    ModalBottomSheet(
+                        onDismissRequest = { showActivitySheet = false },
+                        shape = MaterialTheme.shapes.extraLarge,
+                        containerColor = cs.surfaceContainerLow,
+                        dragHandle = { BottomSheetDefaults.DragHandle() }
+                    ) {
                         ActivitySidebarPane(
                             acts = acts,
                             selectedActivity = state.selectedActivity,
@@ -742,9 +910,21 @@ fun SururuApp(vm: SururuViewModel = viewModel()) {
                     }
                 }
 
+                state.pendingLiveSaveActivity?.let { recordedAct ->
+                    LiveRecordingSaveDialog(
+                        activity = recordedAct,
+                        i18n = i18n,
+                        onChooseFit = { exportLiveFitLauncher.launch("${recordedAct.nome}.fit") },
+                        onChooseTcx = { exportLiveTcxLauncher.launch("${recordedAct.nome}.tcx") },
+                        onDiscard = vm::discardPendingLiveRecording
+                    )
+                }
+
                 state.alertDialog?.let { alert ->
                     AlertDialog(
                         onDismissRequest = vm::dismissAlert,
+                        shape = MaterialTheme.shapes.extraLarge,
+                        containerColor = cs.surfaceContainerHigh,
                         title = { Text(alert.title) },
                         text = { Text(alert.detail) },
                         confirmButton = {
@@ -756,6 +936,13 @@ fun SururuApp(vm: SururuViewModel = viewModel()) {
         }
     }
 }
+
+private data class SururuNavDest(
+    val tab: SururuTab,
+    val label: String,
+    val selectedIcon: ImageVector,
+    val unselectedIcon: ImageVector
+)
 
 @RequiresApi(Build.VERSION_CODES.P)
 @Composable

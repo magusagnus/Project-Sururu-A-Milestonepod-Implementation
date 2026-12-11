@@ -16,6 +16,8 @@ import androidx.lifecycle.viewModelScope
 import com.example.analysis.ActivityData
 import com.example.analysis.ActivityPdfExporter
 import com.example.analysis.ActivityReportRenderer
+import com.example.analysis.LiveRecordedPoint
+import com.example.analysis.LiveStreamRecorder
 import com.example.analysis.LoadedDataset
 import com.example.analysis.MilestoneAnalyzer
 import com.example.analysis.MilestoneExporters
@@ -98,6 +100,11 @@ data class SururuUiState(
     val liveImpact: String? = null,
     val liveLeg: String? = null,
     val liveHistory: List<LiveTelemetrySample> = emptyList(),
+    val liveRecordEnabled: Boolean = false,
+    val liveRecordCount: Int = 0,
+    val liveRecordDistM: Double = 0.0,
+    val liveRecordElapsedSec: Long = 0L,
+    val pendingLiveSaveActivity: ActivityData? = null,
     val logLines: List<String> = emptyList(),
     // BLE Scanner modal state
     val showPodScannerDialog: Boolean = false,
@@ -134,6 +141,12 @@ class SururuViewModel(application: Application) : AndroidViewModel(application) 
 
     private var activeTaskJob: Job? = null
     private var liveSeqCounter = 0
+    private val liveRecLock = Any()
+    private val liveRecordedPoints = mutableListOf<LiveRecordedPoint>()
+    private var liveRecordStartMs: Long = 0L
+    private var liveRecDistAccumM: Double = 0.0
+    private var liveRecLastPodDistM: Double? = null
+    private var liveRecLastPointMs: Long = 0L
 
     init {
         val prefs = config.load()
@@ -429,25 +442,32 @@ class SururuViewModel(application: Application) : AndroidViewModel(application) 
 
     fun savePreferences(newPrefs: SururuPrefs) {
         val old = _uiState.value.prefs
-        val langChanged = old.idioma != newPrefs.idioma
-        val analysisChanged = old.peso != newPrefs.peso ||
-            old.altura != newPrefs.altura ||
-            old.fuso != newPrefs.fuso ||
-            old.pausa != newPrefs.pausa ||
-            old.minDist != newPrefs.minDist
-        config.save(newPrefs)
+        val normalizedIcon = AppIconManager.normalize(newPrefs.icone)
+        val effectivePrefs = if (normalizedIcon == newPrefs.icone) newPrefs else newPrefs.copy(icone = normalizedIcon)
+        val langChanged = old.idioma != effectivePrefs.idioma
+        val iconChanged = AppIconManager.normalize(old.icone) != normalizedIcon
+        val analysisChanged = old.peso != effectivePrefs.peso ||
+            old.altura != effectivePrefs.altura ||
+            old.fuso != effectivePrefs.fuso ||
+            old.pausa != effectivePrefs.pausa ||
+            old.minDist != effectivePrefs.minDist
+        config.save(effectivePrefs)
         if (langChanged) {
-            i18n.setLanguage(newPrefs.idioma)
+            i18n.setLanguage(effectivePrefs.idioma)
         }
+        val iconApplied = if (iconChanged) {
+            runCatching { AppIconManager.apply(getApplication(), normalizedIcon) }.getOrDefault(false)
+        } else false
         val avail = i18n.available()
         val det = i18n.detect()
         _uiState.update { st ->
             st.copy(
-                prefs = newPrefs,
+                prefs = effectivePrefs,
                 langVersion = if (langChanged) st.langVersion + 1 else st.langVersion,
                 isRtl = i18n.isRtl,
                 availableLanguages = avail.entries.map { e -> e.key to e.value },
-                detectedLanguageName = avail[det] ?: det
+                detectedLanguageName = avail[det] ?: det,
+                toastMessage = if (iconApplied) i18n.t("prefs.icon_changed") else st.toastMessage
             )
         }
         if (langChanged || analysisChanged) {
@@ -585,11 +605,22 @@ class SururuViewModel(application: Application) : AndroidViewModel(application) 
     }
 
     fun cancelTask() {
+        val wasLive = _uiState.value.liveRunning
         activeTaskJob?.cancel()
         activeTaskJob = null
         LiveMonitorService.stop(getApplication())
         _uiState.update {
-            it.copy(busyTitle = null, busyDetail = null, liveRunning = false)
+            it.copy(
+                busyTitle = null,
+                busyDetail = null,
+                liveRunning = false,
+                liveRecordCount = 0,
+                liveRecordDistM = 0.0,
+                liveRecordElapsedSec = 0L
+            )
+        }
+        if (wasLive) {
+            finalizeLiveRecording()
         }
     }
 
@@ -722,6 +753,70 @@ class SururuViewModel(application: Application) : AndroidViewModel(application) 
         }
     }
 
+    fun setLiveRecordEnabled(enabled: Boolean) {
+        if (enabled && _uiState.value.liveRunning) {
+            synchronized(liveRecLock) {
+                if (liveRecordStartMs == 0L) {
+                    liveRecordStartMs = System.currentTimeMillis()
+                }
+            }
+        }
+        _uiState.update { it.copy(liveRecordEnabled = enabled) }
+    }
+
+    fun discardPendingLiveRecording() {
+        _uiState.update { it.copy(pendingLiveSaveActivity = null) }
+    }
+
+    fun exportRecordedLiveTcx(uri: Uri) {
+        val a = _uiState.value.pendingLiveSaveActivity ?: return
+        runBusyTask("task.writing_tcx") {
+            val content = withContext(Dispatchers.IO) { MilestoneExporters.buildTcx(a) }
+            writeTextToUri(uri, content)
+            _uiState.update { it.copy(pendingLiveSaveActivity = null) }
+            showToast(t("toast.tcx_saved"))
+        }
+    }
+
+    fun exportRecordedLiveFit(uri: Uri) {
+        val a = _uiState.value.pendingLiveSaveActivity ?: return
+        runBusyTask("task.writing_fit") {
+            val bytes = withContext(Dispatchers.IO) { MilestoneFit.buildFit(a) }
+            writeBytesToUri(uri, bytes)
+            _uiState.update { it.copy(pendingLiveSaveActivity = null) }
+            showToast(t("toast.fit_saved"))
+        }
+    }
+
+    private fun finalizeLiveRecording() {
+        val snapshot: List<LiveRecordedPoint>
+        val hadRecordingRequested = _uiState.value.liveRecordEnabled
+        synchronized(liveRecLock) {
+            snapshot = liveRecordedPoints.toList()
+            liveRecordedPoints.clear()
+            liveRecordStartMs = 0L
+            liveRecDistAccumM = 0.0
+            liveRecLastPodDistM = null
+            liveRecLastPointMs = 0L
+        }
+        if (snapshot.isEmpty()) {
+            if (hadRecordingRequested) {
+                showToast(t("live.record_empty"))
+            }
+            return
+        }
+        val prefs = _uiState.value.prefs
+        val built = LiveStreamRecorder.buildActivityData(
+            points = snapshot,
+            fusoHours = prefs.fuso,
+            pesoKg = prefs.peso,
+            alturaCm = prefs.altura
+        )
+        if (built != null) {
+            _uiState.update { it.copy(pendingLiveSaveActivity = built) }
+        }
+    }
+
     fun toggleLiveMonitor() {
         if (_uiState.value.liveRunning) {
             cancelTask()
@@ -729,6 +824,13 @@ class SururuViewModel(application: Application) : AndroidViewModel(application) 
         }
         val prefs = _uiState.value.prefs
         liveSeqCounter = 0
+        synchronized(liveRecLock) {
+            liveRecordedPoints.clear()
+            liveRecordStartMs = if (_uiState.value.liveRecordEnabled) System.currentTimeMillis() else 0L
+            liveRecDistAccumM = 0.0
+            liveRecLastPodDistM = null
+            liveRecLastPointMs = 0L
+        }
         _uiState.update {
             it.copy(
                 liveRunning = true,
@@ -738,7 +840,11 @@ class SururuViewModel(application: Application) : AndroidViewModel(application) 
                 liveFoot = null,
                 liveImpact = null,
                 liveLeg = null,
-                liveHistory = emptyList()
+                liveHistory = emptyList(),
+                liveRecordCount = 0,
+                liveRecordDistM = 0.0,
+                liveRecordElapsedSec = 0L,
+                pendingLiveSaveActivity = null
             )
         }
         val app = getApplication<Application>()
@@ -754,6 +860,46 @@ class SururuViewModel(application: Application) : AndroidViewModel(application) 
                     address = prefs.address.ifBlank { null },
                     onStep = { step ->
                         liveSeqCounter++
+                        val stNow = _uiState.value
+                        var recCount = stNow.liveRecordCount
+                        var recDist = stNow.liveRecordDistM
+                        var recElapsed = stNow.liveRecordElapsedSec
+                        if (stNow.liveRecordEnabled) {
+                            val nowMs = System.currentTimeMillis()
+                            synchronized(liveRecLock) {
+                                if (liveRecordStartMs == 0L) {
+                                    liveRecordStartMs = nowMs
+                                }
+                                val isFirst = liveRecordedPoints.isEmpty()
+                                val dtSec = if (isFirst) 1.0 else ((nowMs - liveRecLastPointMs).coerceIn(100L, 10_000L) / 1000.0)
+                                val podDist = step.distanceM
+                                val lastPod = liveRecLastPodDistM
+                                val podDelta = if (podDist != null && lastPod != null && podDist >= lastPod) podDist - lastPod else null
+                                val deltaM = when {
+                                    podDelta != null && podDelta > 0.0 && podDelta <= MilestoneAnalyzer.MAX_SPEED_MS * dtSec * 2.0 -> podDelta
+                                    step.speedMs > 0.0 -> step.speedMs.coerceAtMost(MilestoneAnalyzer.MAX_SPEED_MS) * dtSec
+                                    else -> 0.0
+                                }
+                                liveRecDistAccumM += deltaM
+                                if (podDist != null) liveRecLastPodDistM = podDist
+                                liveRecLastPointMs = nowMs
+                                liveRecordedPoints.add(
+                                    LiveRecordedPoint(
+                                        timestampMs = nowMs,
+                                        cadence = step.cadence,
+                                        speedMs = step.speedMs,
+                                        podDistanceM = step.distanceM,
+                                        stanceMs = stNow.liveStanceMs,
+                                        footStrike = stNow.liveFoot,
+                                        rateOfImpact = stNow.liveImpact,
+                                        legAngle = stNow.liveLeg
+                                    )
+                                )
+                                recCount = liveRecordedPoints.size
+                                recDist = liveRecDistAccumM
+                                recElapsed = ((nowMs - liveRecordStartMs) / 1000L).coerceAtLeast(0L)
+                            }
+                        }
                         _uiState.update { st ->
                             val sample = LiveTelemetrySample(
                                 seq = liveSeqCounter,
@@ -764,15 +910,19 @@ class SururuViewModel(application: Application) : AndroidViewModel(application) 
                             st.copy(
                                 liveCadence = step.cadence,
                                 livePaceMinKm = step.paceMinKm,
-                                liveHistory = (st.liveHistory + sample).takeLast(60)
+                                liveHistory = (st.liveHistory + sample).takeLast(60),
+                                liveRecordCount = if (st.liveRecordEnabled) recCount else st.liveRecordCount,
+                                liveRecordDistM = if (st.liveRecordEnabled) recDist else st.liveRecordDistM,
+                                liveRecordElapsedSec = if (st.liveRecordEnabled) recElapsed else st.liveRecordElapsedSec
                             )
                         }
                         if (liveSeqCounter % 3 == 0) {
                             val paceTxt = step.paceMinKm?.let { MilestoneAnalyzer.fmtPace(it * 60.0) } ?: "—"
+                            val recPrefix = if (_uiState.value.liveRecordEnabled) "REC · " else ""
                             LiveMonitorService.startOrUpdate(
                                 context = app,
                                 title = "Sururu · ${t("live.title")}",
-                                body = "${step.cadence ?: "—"} ${t("unit.spm")} · $paceTxt /km",
+                                body = "$recPrefix${step.cadence ?: "—"} ${t("unit.spm")} · $paceTxt /km",
                                 stopLabel = t("live.stop")
                             )
                         }
@@ -792,6 +942,7 @@ class SururuViewModel(application: Application) : AndroidViewModel(application) 
                 )
             } finally {
                 LiveMonitorService.stop(app)
+                finalizeLiveRecording()
             }
         }
     }

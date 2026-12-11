@@ -820,5 +820,19 @@
   "hc.synced_ok": "Health Connect-এ পাঠানো হয়েছে",
   "hc.sync_failed": "Health Connect সিঙ্ক ব্যর্থ হয়েছে",
   "hc.rationale_title": "Health Connect অনুমতি",
-  "hc.rationale_body": "Sururu শুধুমাত্র আপনার Milestone Pod ওয়ার্কআউট (সেশন, দূরত্ব, পদক্ষেপ, ক্যাডেন্স, গতি ও ক্যালরি) Health Connect-এ লেখার অনুমতি চায়।"
+  "hc.rationale_body": "Sururu শুধুমাত্র আপনার Milestone Pod ওয়ার্কআউট (সেশন, দূরত্ব, পদক্ষেপ, ক্যাডেন্স, গতি ও ক্যালরি) Health Connect-এ লেখার অনুমতি চায়।",
+  "live.record_toggle": "লাইভ স্ট্রিমিং রেকর্ড করুন",
+  "live.record_desc": "মনিটর বন্ধ করলে সংরক্ষণ করার জন্য লাইভ ডেটা ধারণ করে।",
+  "live.recording_status": "REC · {dur} · {km} কিমি · {n} নমুনা",
+  "live.record_empty": "লাইভ রেকর্ডিংয়ের সময় কোনো নমুনা পাওয়া যায়নি।",
+  "live.save_title": "লাইভ রেকর্ডিং সংরক্ষণ করুন",
+  "live.save_prompt": "আপনি এই সেশনটি কোন ফরম্যাটে সংরক্ষণ করতে চান?",
+  "live.save_fit_desc": "ক্যাডেন্স, গ্রাউন্ড কন্টাক্ট, ফ্লাইট ও মেকানিক্সসহ পূর্ণ বাইনারি ফাইল (Garmin/Strava)।",
+  "live.save_tcx_desc": "প্রশিক্ষণ প্ল্যাটফর্মের সাথে সামঞ্জস্যপূর্ণ স্ট্যান্ডার্ড XML।",
+  "live.save_discard": "বাতিল",
+  "prefs.icon": "অ্যাপ আইকন",
+  "prefs.icon_adaptive": "অ্যাডাপ্টিভ (সিস্টেম)",
+  "prefs.icon_classic": "ক্লাসিক (আসল)",
+  "prefs.icon_tip": "ফোনের থিম অনুযায়ী আইকনের রঙ পরিবর্তন করে অথবা ক্লাসিক Sururu আইকন রাখে।",
+  "prefs.icon_changed": "অ্যাপ আইকন আপডেট হয়েছে; লঞ্চার রিফ্রেশ হতে কয়েক সেকেন্ড লাগতে পারে।"
 }

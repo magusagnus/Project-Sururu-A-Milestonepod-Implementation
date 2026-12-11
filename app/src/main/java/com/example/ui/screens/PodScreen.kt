@@ -2,6 +2,7 @@ package com.example.ui.screens
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -22,12 +23,14 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.BluetoothSearching
 import androidx.compose.material.icons.rounded.BatteryStd
 import androidx.compose.material.icons.rounded.Bluetooth
-import androidx.compose.material.icons.rounded.BluetoothSearching
+import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.Download
+import androidx.compose.material.icons.rounded.FiberManualRecord
 import androidx.compose.material.icons.rounded.Memory
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Refresh
@@ -35,6 +38,7 @@ import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.Stop
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
@@ -43,6 +47,8 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -51,13 +57,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.analysis.MilestoneAnalyzer
 import com.example.i18n.I18nManager
 import com.example.ui.SururuUiState
 import com.example.ui.charts.LiveRollingChart
+import com.example.ui.theme.JetBrainsMono
 import com.example.ui.theme.SururuChartColors
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -74,6 +80,7 @@ fun PodScreen(
     onCheckStatus: () -> Unit,
     onTestLed: (Boolean, Boolean) -> Unit,
     onToggleLive: () -> Unit,
+    onToggleLiveRecord: (Boolean) -> Unit,
     onOpenScanner: () -> Unit,
     onCopyLog: () -> Unit,
     modifier: Modifier = Modifier
@@ -135,10 +142,22 @@ fun PodScreen(
 
         // State card
         item {
-            ElevatedCard(shape = RoundedCornerShape(22.dp), modifier = cardWidth) {
+            ElevatedCard(
+                shape = MaterialTheme.shapes.large,
+                colors = CardDefaults.elevatedCardColors(containerColor = cs.surfaceContainerLow),
+                modifier = cardWidth
+            ) {
                 Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Icon(Icons.Rounded.Bluetooth, contentDescription = null, tint = cs.primary)
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Surface(
+                            color = cs.primaryContainer,
+                            shape = CircleShape,
+                            modifier = Modifier.size(34.dp)
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Icon(Icons.Rounded.Bluetooth, contentDescription = null, tint = cs.onPrimaryContainer, modifier = Modifier.size(18.dp))
+                            }
+                        }
                         Text(i18n.t("pod.state_title"), style = MaterialTheme.typography.titleMedium)
                     }
 
@@ -207,7 +226,7 @@ fun PodScreen(
                             enabled = enabled,
                             modifier = Modifier.testTag("pod_scan_btn")
                         ) {
-                            Icon(Icons.Rounded.BluetoothSearching, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Icon(Icons.AutoMirrored.Rounded.BluetoothSearching, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(6.dp))
                             Text(i18n.t("pod.scan_btn"))
                         }
@@ -218,7 +237,11 @@ fun PodScreen(
 
         // Sync group
         item {
-            ElevatedCard(shape = RoundedCornerShape(22.dp), modifier = cardWidth) {
+            ElevatedCard(
+                shape = MaterialTheme.shapes.large,
+                colors = CardDefaults.elevatedCardColors(containerColor = cs.surfaceContainerLow),
+                modifier = cardWidth
+            ) {
                 Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Text(i18n.t("pod.sync_title"), style = MaterialTheme.typography.titleMedium)
 
@@ -272,7 +295,11 @@ fun PodScreen(
 
         // LEDs group
         item {
-            ElevatedCard(shape = RoundedCornerShape(22.dp), modifier = cardWidth) {
+            ElevatedCard(
+                shape = MaterialTheme.shapes.large,
+                colors = CardDefaults.elevatedCardColors(containerColor = cs.surfaceContainerLow),
+                modifier = cardWidth
+            ) {
                 Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Text(i18n.t("led.title"), style = MaterialTheme.typography.titleMedium)
                     Text(i18n.t("led.desc"), style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant)
@@ -331,7 +358,11 @@ fun PodScreen(
 
         // Live Monitor
         item {
-            ElevatedCard(shape = RoundedCornerShape(22.dp), modifier = cardWidth) {
+            ElevatedCard(
+                shape = MaterialTheme.shapes.large,
+                colors = CardDefaults.elevatedCardColors(containerColor = cs.surfaceContainerLow),
+                modifier = cardWidth
+            ) {
                 Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -361,6 +392,76 @@ fun PodScreen(
                         }
                     }
 
+                    val recActiveNow = state.liveRunning && state.liveRecordEnabled
+                    Surface(
+                        color = if (recActiveNow) cs.errorContainer.copy(alpha = 0.45f) else cs.surface,
+                        shape = MaterialTheme.shapes.medium,
+                        border = BorderStroke(
+                            1.dp,
+                            if (recActiveNow) cs.error.copy(alpha = 0.55f) else cs.outlineVariant.copy(alpha = 0.6f)
+                        ),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(MaterialTheme.shapes.medium)
+                            .clickable { onToggleLiveRecord(!state.liveRecordEnabled) }
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                modifier = Modifier.weight(1f).padding(end = 10.dp)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.FiberManualRecord,
+                                    contentDescription = null,
+                                    tint = if (state.liveRecordEnabled) SururuChartColors.PodRedLed else cs.onSurfaceVariant,
+                                    modifier = Modifier.size(18.dp)
+                                )
+                                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                    Text(
+                                        text = i18n.t("live.record_toggle"),
+                                        style = MaterialTheme.typography.titleSmall
+                                    )
+                                    val subText = if (recActiveNow) {
+                                        i18n.t(
+                                            "live.recording_status",
+                                            mapOf(
+                                                "dur" to MilestoneAnalyzer.fmtDur(state.liveRecordElapsedSec.toDouble()),
+                                                "km" to i18n.fmtNum(state.liveRecordDistM / 1000.0, 2),
+                                                "n" to state.liveRecordCount
+                                            )
+                                        )
+                                    } else {
+                                        i18n.t("live.record_desc")
+                                    }
+                                    Text(
+                                        text = subText,
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = if (recActiveNow) cs.error else cs.onSurfaceVariant
+                                    )
+                                }
+                            }
+                            Switch(
+                                checked = state.liveRecordEnabled,
+                                onCheckedChange = onToggleLiveRecord,
+                                thumbContent = if (state.liveRecordEnabled) {
+                                    {
+                                        Icon(
+                                            imageVector = Icons.Rounded.Check,
+                                            contentDescription = null,
+                                            modifier = Modifier.size(SwitchDefaults.IconSize)
+                                        )
+                                    }
+                                } else null,
+                                modifier = Modifier.testTag("live_record_switch")
+                            )
+                        }
+                    }
+
                     val liveCards = listOf(
                         "cad" to (state.liveCadence?.toString() ?: "—"),
                         "pace" to (state.livePaceMinKm?.let { MilestoneAnalyzer.fmtPace(it * 60.0) } ?: "—"),
@@ -380,8 +481,9 @@ fun PodScreen(
                                 ) {
                                     rowItems.forEach { (k, valStr) ->
                                         Surface(
-                                            color = cs.surfaceContainerLow,
-                                            shape = RoundedCornerShape(14.dp),
+                                            color = cs.surface,
+                                            shape = MaterialTheme.shapes.medium,
+                                            border = BorderStroke(1.dp, cs.outlineVariant.copy(alpha = 0.5f)),
                                             modifier = Modifier.weight(1f)
                                         ) {
                                             Column(
@@ -390,7 +492,10 @@ fun PodScreen(
                                             ) {
                                                 Text(
                                                     text = valStr,
-                                                    style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.ExtraBold),
+                                                    style = MaterialTheme.typography.titleLarge.copy(
+                                                        fontWeight = FontWeight.ExtraBold,
+                                                        fontFeatureSettings = "tnum"
+                                                    ),
                                                     color = cs.primary
                                                 )
                                                 Text(
@@ -413,7 +518,11 @@ fun PodScreen(
 
         // Log Console
         item {
-            ElevatedCard(shape = RoundedCornerShape(22.dp), modifier = cardWidth) {
+            ElevatedCard(
+                shape = MaterialTheme.shapes.large,
+                colors = CardDefaults.elevatedCardColors(containerColor = cs.surfaceContainerLow),
+                modifier = cardWidth
+            ) {
                 Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -430,7 +539,7 @@ fun PodScreen(
 
                     Surface(
                         color = cs.surfaceContainerLowest,
-                        shape = RoundedCornerShape(14.dp),
+                        shape = MaterialTheme.shapes.medium,
                         border = BorderStroke(1.dp, cs.outlineVariant.copy(alpha = 0.6f)),
                         modifier = Modifier.fillMaxWidth().height(210.dp)
                     ) {
@@ -442,7 +551,7 @@ fun PodScreen(
                         ) {
                             Text(
                                 text = state.logLines.joinToString("\n").ifEmpty { "—" },
-                                style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace),
+                                style = MaterialTheme.typography.bodySmall.copy(fontFamily = JetBrainsMono),
                                 color = cs.onSurface
                             )
                         }

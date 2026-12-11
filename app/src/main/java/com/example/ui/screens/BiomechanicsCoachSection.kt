@@ -1,6 +1,7 @@
 package com.example.ui.screens
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -20,15 +21,15 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.MenuBook
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.CheckCircle
-import androidx.compose.material.icons.rounded.ExpandLess
 import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material.icons.rounded.Info
-import androidx.compose.material.icons.rounded.MenuBook
 import androidx.compose.material.icons.rounded.Science
 import androidx.compose.material.icons.rounded.WarningAmber
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
@@ -48,6 +49,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.input.pointer.PointerIcon
 import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.platform.testTag
@@ -147,7 +149,8 @@ fun BiomechanicsCoachSection(
 
         // Score & 4-Pillar Overview Card
         ElevatedCard(
-            shape = RoundedCornerShape(22.dp),
+            shape = MaterialTheme.shapes.large,
+            colors = CardDefaults.elevatedCardColors(containerColor = cs.surfaceContainerLow),
             modifier = Modifier
                 .fillMaxWidth()
                 .testTag("coach_overview_card")
@@ -240,7 +243,7 @@ fun BiomechanicsCoachSection(
                         .fillMaxWidth()
                         .testTag("coach_bibliography_btn")
                 ) {
-                    Icon(Icons.Rounded.MenuBook, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Icon(Icons.AutoMirrored.Rounded.MenuBook, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(8.dp))
                     Text(i18n.t("coach.references_btn"))
                 }
@@ -406,6 +409,7 @@ private fun CoachInsightCard(
             }
 
             // Expand toggle for science rationale & references
+            val chevronDeg by animateFloatAsState(if (expanded) 180f else 0f, label = "coach_chevron")
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -417,9 +421,10 @@ private fun CoachInsightCard(
                     color = cs.onSurfaceVariant
                 )
                 Icon(
-                    imageVector = if (expanded) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,
+                    imageVector = Icons.Rounded.ExpandMore,
                     contentDescription = null,
-                    tint = cs.onSurfaceVariant
+                    tint = cs.onSurfaceVariant,
+                    modifier = Modifier.rotate(chevronDeg)
                 )
             }
 
@@ -468,6 +473,8 @@ private fun ScientificLibraryDialog(
     val cs = MaterialTheme.colorScheme
     AlertDialog(
         onDismissRequest = onDismiss,
+        shape = MaterialTheme.shapes.extraLarge,
+        containerColor = cs.surfaceContainerHigh,
         title = { Text(i18n.t("coach.references_title")) },
         text = {
             Column(

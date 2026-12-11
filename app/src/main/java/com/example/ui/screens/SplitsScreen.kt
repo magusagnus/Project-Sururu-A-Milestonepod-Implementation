@@ -1,6 +1,7 @@
 package com.example.ui.screens
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -16,15 +17,17 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ViewList
 import androidx.compose.material.icons.rounded.SaveAlt
-import androidx.compose.material.icons.rounded.ViewList
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ElevatedCard
+import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -35,6 +38,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.example.analysis.BlockKind
@@ -42,6 +46,7 @@ import com.example.analysis.MilestoneAnalyzer
 import com.example.i18n.I18nManager
 import com.example.ui.SururuUiState
 import com.example.ui.charts.SplitsBarChart
+import com.example.ui.theme.JetBrainsMono
 
 @Composable
 fun SplitsScreen(
@@ -58,17 +63,38 @@ fun SplitsScreen(
             modifier = modifier.fillMaxSize().padding(24.dp),
             contentAlignment = Alignment.Center
         ) {
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ElevatedCard(
+                shape = MaterialTheme.shapes.extraLarge,
+                colors = CardDefaults.elevatedCardColors(containerColor = cs.surfaceContainerLow),
+                modifier = Modifier.widthIn(max = 460.dp).fillMaxWidth()
             ) {
-                Icon(
-                    imageVector = Icons.Rounded.ViewList,
-                    contentDescription = null,
-                    tint = cs.onSurfaceVariant,
-                    modifier = Modifier.size(48.dp)
-                )
-                Text(i18n.t("splits.empty_title"), style = MaterialTheme.typography.titleMedium)
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(28.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    Surface(
+                        color = cs.primaryContainer,
+                        shape = CircleShape,
+                        modifier = Modifier.size(64.dp)
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Rounded.ViewList,
+                                contentDescription = null,
+                                tint = cs.onPrimaryContainer,
+                                modifier = Modifier.size(32.dp)
+                            )
+                        }
+                    }
+                    Text(
+                        text = i18n.t("splits.empty_title"),
+                        style = MaterialTheme.typography.titleMedium,
+                        textAlign = TextAlign.Center
+                    )
+                }
             }
         }
         return
@@ -100,7 +126,7 @@ fun SplitsScreen(
                     style = MaterialTheme.typography.titleLarge,
                     modifier = Modifier.weight(1f)
                 )
-                IconButton(
+                FilledTonalIconButton(
                     onClick = onSaveChartClick,
                     modifier = Modifier.testTag("splits_save_chart_btn")
                 ) {
@@ -131,8 +157,8 @@ fun SplitsScreen(
 
         item {
             Surface(
-                color = cs.surfaceContainerLow,
-                shape = RoundedCornerShape(18.dp),
+                color = cs.surfaceContainerHigh,
+                shape = MaterialTheme.shapes.large,
                 border = BorderStroke(1.dp, cs.outlineVariant.copy(alpha = 0.6f)),
                 modifier = contentWidth
             ) {
@@ -157,11 +183,12 @@ fun SplitsScreen(
             }
         }
 
-        items(recBlocks, key = { it.i }) { b ->
+        itemsIndexed(recBlocks, key = { _, it -> it.i }) { idx, b ->
             val sp = b.speed
             val paceStr = if (sp != null && sp > 0.3) MilestoneAnalyzer.fmtPace(1000.0 / sp) else "—"
             val run = b.run == true
-            Column(modifier = contentWidth) {
+            val rowBg = if (idx % 2 == 0) cs.surface else cs.surfaceContainerLowest
+            Column(modifier = contentWidth.background(rowBg)) {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -204,7 +231,7 @@ private fun TableValueCell(text: String, width: Dp, mono: Boolean = false) {
     Text(
         text = text,
         style = MaterialTheme.typography.bodySmall.copy(
-            fontFamily = if (mono) FontFamily.Monospace else FontFamily.Default
+            fontFamily = if (mono) JetBrainsMono else FontFamily.Default
         ),
         color = MaterialTheme.colorScheme.onSurface,
         modifier = Modifier.width(width)

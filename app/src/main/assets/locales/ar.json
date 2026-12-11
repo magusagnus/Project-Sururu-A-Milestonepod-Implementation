@@ -820,5 +820,19 @@
   "hc.synced_ok": "تم إرسال النشاط إلى Health Connect",
   "hc.sync_failed": "فشلت المزامنة مع Health Connect",
   "hc.rationale_title": "أذونات Health Connect",
-  "hc.rationale_body": "يطلب Sururu فقط إذن الكتابة لإرسال تمارين Milestone Pod (الجلسة، المسافة، الخطوات، الإيقاع، السرعة والسعرات) إلى Health Connect."
+  "hc.rationale_body": "يطلب Sururu فقط إذن الكتابة لإرسال تمارين Milestone Pod (الجلسة، المسافة، الخطوات، الإيقاع، السرعة والسعرات) إلى Health Connect.",
+  "live.record_toggle": "تسجيل البث المباشر",
+  "live.record_desc": "يسجل البيانات المستلمة لحفظها عند إيقاف المراقبة.",
+  "live.recording_status": "REC · {dur} · {km} كم · {n} عينة",
+  "live.record_empty": "لم يتم استلام أي عينات أثناء التسجيل المباشر.",
+  "live.save_title": "حفظ التسجيل المباشر",
+  "live.save_prompt": "بأي تنسيق تريد حفظ هذه الجلسة؟",
+  "live.save_fit_desc": "ملف ثنائي كامل يشمل الإيقاع والتلامس والطيران والميكانيكا (Garmin/Strava).",
+  "live.save_tcx_desc": "ملف XML قياسي متوافق مع منصات التدريب.",
+  "live.save_discard": "تجاهل",
+  "prefs.icon": "أيقونة التطبيق",
+  "prefs.icon_adaptive": "تكيّفية (النظام)",
+  "prefs.icon_classic": "كلاسيكية (الأصلية)",
+  "prefs.icon_tip": "تكيّف ألوان الأيقونة مع سمة الهاتف أو تُبقي أيقونة Sururu الكلاسيكية.",
+  "prefs.icon_changed": "تم تحديث أيقونة التطبيق؛ قد يستغرق المشغّل بضع ثوانٍ للتحديث."
 }

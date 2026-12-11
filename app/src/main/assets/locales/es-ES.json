@@ -820,5 +820,19 @@
   "hc.synced_ok": "Actividad enviada a Health Connect",
   "hc.sync_failed": "Error al enviar a Health Connect",
   "hc.rationale_title": "Permisos de Health Connect",
-  "hc.rationale_body": "Sururu solo solicita permiso de escritura para enviar tus entrenamientos del Milestone Pod (sesión, distancia, pasos, cadencia, velocidad y calorías) a Health Connect."
+  "hc.rationale_body": "Sururu solo solicita permiso de escritura para enviar tus entrenamientos del Milestone Pod (sesión, distancia, pasos, cadencia, velocidad y calorías) a Health Connect.",
+  "live.record_toggle": "Grabar transmisión en vivo",
+  "live.record_desc": "Registra los paquetes recibidos para guardarlos al detener el monitor.",
+  "live.recording_status": "REC · {dur} · {km} km · {n} muestras",
+  "live.record_empty": "No se recibieron muestras durante la grabación en vivo.",
+  "live.save_title": "Guardar grabación en vivo",
+  "live.save_prompt": "¿En qué formato deseas guardar esta sesión?",
+  "live.save_fit_desc": "Archivo binario completo con cadencia, contacto, vuelo y biomecánica (Garmin/Strava).",
+  "live.save_tcx_desc": "XML estándar compatible con plataformas de entrenamiento.",
+  "live.save_discard": "Descartar",
+  "prefs.icon": "Icono de la aplicación",
+  "prefs.icon_adaptive": "Adaptativo (sistema)",
+  "prefs.icon_classic": "Clásico (original)",
+  "prefs.icon_tip": "Adapta los colores del icono al tema del teléfono o mantiene el icono clásico de Sururu.",
+  "prefs.icon_changed": "Icono de la app actualizado; el lanzador puede tardar unos segundos en actualizarse."
 }

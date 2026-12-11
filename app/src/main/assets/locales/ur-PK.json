@@ -820,5 +820,19 @@
   "hc.synced_ok": "سرگرمی Health Connect پر بھیج دی گئی",
   "hc.sync_failed": "Health Connect ہم وقت سازی ناکام",
   "hc.rationale_title": "Health Connect اجازتیں",
-  "hc.rationale_body": "Sururu صرف آپ کے Milestone Pod ورزشوں (سیشن، فاصلہ، قدم، کیڈینس، رفتار اور کیلوریز) کو Health Connect میں لکھنے کی اجازت مانگتا ہے۔"
+  "hc.rationale_body": "Sururu صرف آپ کے Milestone Pod ورزشوں (سیشن، فاصلہ، قدم، کیڈینس، رفتار اور کیلوریز) کو Health Connect میں لکھنے کی اجازت مانگتا ہے۔",
+  "live.record_toggle": "لائیو اسٹریمنگ ریکارڈ کریں",
+  "live.record_desc": "مانیٹر بند کرنے پر محفوظ کرنے کے لیے لائیو ڈیٹا ریکارڈ کرتا ہے۔",
+  "live.recording_status": "REC · {dur} · {km} کلومیٹر · {n} نمونے",
+  "live.record_empty": "لائیو ریکارڈنگ کے دوران کوئی نمونہ موصول نہیں ہوا۔",
+  "live.save_title": "لائیو ریکارڈنگ محفوظ کریں",
+  "live.save_prompt": "آپ اس سیشن کو کس فارمیٹ میں محفوظ کرنا چاہتے ہیں؟",
+  "live.save_fit_desc": "کیڈینس، گراؤنڈ کنٹیکٹ، فلائٹ اور مکینکس کے ساتھ مکمل بائنری فائل (Garmin/Strava)۔",
+  "live.save_tcx_desc": "تربیتی پلیٹ فارمز کے مطابق معیاری XML۔",
+  "live.save_discard": "مسترد کریں",
+  "prefs.icon": "ایپ آئیکن",
+  "prefs.icon_adaptive": "ایڈاپٹیو (سسٹم)",
+  "prefs.icon_classic": "کلاسک (اصل)",
+  "prefs.icon_tip": "آئیکن کے رنگ کو فون کی تھیم کے مطابق ڈھالتا ہے یا کلاسک Sururu آئیکن برقرار رکھتا ہے۔",
+  "prefs.icon_changed": "ایپ آئیکن اپ ڈیٹ ہو گیا؛ لانچر کو ریفریش ہونے میں چند سیکنڈ لگ سکتے ہیں۔"
 }

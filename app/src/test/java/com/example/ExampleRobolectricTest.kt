@@ -114,7 +114,21 @@ class ExampleRobolectricTest {
             "hc.chip",
             "hc.synced_ok",
             "hc.rationale_title",
-            "hc.rationale_body"
+            "hc.rationale_body",
+            "live.record_toggle",
+            "live.record_desc",
+            "live.recording_status",
+            "live.record_empty",
+            "live.save_title",
+            "live.save_prompt",
+            "live.save_fit_desc",
+            "live.save_tcx_desc",
+            "live.save_discard",
+            "prefs.icon",
+            "prefs.icon_adaptive",
+            "prefs.icon_classic",
+            "prefs.icon_tip",
+            "prefs.icon_changed"
         )
         for (code in i18n.available().keys) {
             i18n.setLanguage(code)
@@ -211,5 +225,46 @@ class ExampleRobolectricTest {
         bmp.recycle()
         assertTrue(baos.size() > 1000)
     }
-}
 
+    @Test
+    fun `launcher icon preference defaults to adaptive and switches activity aliases`() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val cfg = com.example.data.SururuConfig(context)
+        assertEquals(com.example.ui.AppIconManager.ICON_ADAPTIVE, com.example.data.SururuPrefs().icone)
+
+        cfg.save(com.example.data.SururuPrefs(icone = com.example.ui.AppIconManager.ICON_CLASSIC))
+        assertEquals(com.example.ui.AppIconManager.ICON_CLASSIC, cfg.load().icone)
+
+        val pm = context.packageManager
+        val adaptiveComp = android.content.ComponentName(context.packageName, com.example.ui.AppIconManager.ALIAS_ADAPTIVE)
+        val classicComp = android.content.ComponentName(context.packageName, com.example.ui.AppIconManager.ALIAS_CLASSIC)
+
+        // Default is adaptive, so applying adaptive initially is a no-op
+        assertFalse(com.example.ui.AppIconManager.apply(context, com.example.ui.AppIconManager.ICON_ADAPTIVE))
+
+        // Switch to classic
+        assertTrue(com.example.ui.AppIconManager.apply(context, com.example.ui.AppIconManager.ICON_CLASSIC))
+        assertEquals(
+            android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_ENABLED,
+            pm.getComponentEnabledSetting(classicComp)
+        )
+        assertEquals(
+            android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
+            pm.getComponentEnabledSetting(adaptiveComp)
+        )
+
+        // Re-applying classic is a no-op
+        assertFalse(com.example.ui.AppIconManager.apply(context, com.example.ui.AppIconManager.ICON_CLASSIC))
+
+        // Switch back to adaptive
+        assertTrue(com.example.ui.AppIconManager.apply(context, com.example.ui.AppIconManager.ICON_ADAPTIVE))
+        assertEquals(
+            android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_ENABLED,
+            pm.getComponentEnabledSetting(adaptiveComp)
+        )
+        assertEquals(
+            android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
+            pm.getComponentEnabledSetting(classicComp)
+        )
+    }
+}

@@ -820,5 +820,19 @@
   "hc.synced_ok": "Aktivität an Health Connect gesendet",
   "hc.sync_failed": "Health Connect-Synchronisierung fehlgeschlagen",
   "hc.rationale_title": "Health Connect-Berechtigungen",
-  "hc.rationale_body": "Sururu fordert nur Schreibrechte an, um deine Milestone Pod-Workouts (Einheit, Distanz, Schritte, Kadenz, Tempo und Kalorien) an Health Connect zu übertragen."
+  "hc.rationale_body": "Sururu fordert nur Schreibrechte an, um deine Milestone Pod-Workouts (Einheit, Distanz, Schritte, Kadenz, Tempo und Kalorien) an Health Connect zu übertragen.",
+  "live.record_toggle": "Live-Stream aufzeichnen",
+  "live.record_desc": "Erfasst eingehende Pakete zum Exportieren beim Beenden.",
+  "live.recording_status": "REC · {dur} · {km} km · {n} Werte",
+  "live.record_empty": "Während der Live-Aufzeichnung wurden keine Daten empfangen.",
+  "live.save_title": "Live-Aufzeichnung speichern",
+  "live.save_prompt": "In welchem Format möchten Sie diese Einheit speichern?",
+  "live.save_fit_desc": "Vollständige Binärdatei mit Kadenz, Bodenkontakt, Flug und Mechanik (Garmin/Strava).",
+  "live.save_tcx_desc": "Standard-XML für gängige Trainingsplattformen.",
+  "live.save_discard": "Verwerfen",
+  "prefs.icon": "App-Symbol",
+  "prefs.icon_adaptive": "Adaptiv (System)",
+  "prefs.icon_classic": "Klassisch (Original)",
+  "prefs.icon_tip": "Passt die Symbolfarben an das Telefondesign an oder behält das klassische Sururu-Symbol.",
+  "prefs.icon_changed": "App-Symbol aktualisiert; der Launcher benötigt ggf. einige Sekunden zum Aktualisieren."
 }

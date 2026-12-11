@@ -820,5 +820,19 @@
   "hc.synced_ok": "गतिविधि Health Connect में भेजी गई",
   "hc.sync_failed": "Health Connect सिंक विफल",
   "hc.rationale_title": "Health Connect अनुमतियाँ",
-  "hc.rationale_body": "Sururu केवल आपके Milestone Pod वर्कआउट (सत्र, दूरी, कदम, कैडेंस, गति और कैलोरी) को Health Connect में लिखने की अनुमति मांगता है।"
+  "hc.rationale_body": "Sururu केवल आपके Milestone Pod वर्कआउट (सत्र, दूरी, कदम, कैडेंस, गति और कैलोरी) को Health Connect में लिखने की अनुमति मांगता है।",
+  "live.record_toggle": "लाइव स्ट्रीमिंग रिकॉर्ड करें",
+  "live.record_desc": "मॉनिटर बंद करने पर सेव करने के लिए लाइव डेटा रिकॉर्ड करता है।",
+  "live.recording_status": "REC · {dur} · {km} किमी · {n} सैंपल",
+  "live.record_empty": "लाइव रिकॉर्डिंग के दौरान कोई सैंपल प्राप्त नहीं हुआ।",
+  "live.save_title": "लाइव रिकॉर्डिंग सेव करें",
+  "live.save_prompt": "आप इस सेशन को किस फ़ॉर्मेट में सेव करना चाहते हैं?",
+  "live.save_fit_desc": "कैडेंस, कॉन्टैक्ट, फ़्लाइट और मैकेनिक्स के साथ पूर्ण बाइनरी फ़ाइल (Garmin/Strava)।",
+  "live.save_tcx_desc": "ट्रेनिंग प्लेटफ़ॉर्म के अनुकूल मानक XML।",
+  "live.save_discard": "हटाएं",
+  "prefs.icon": "ऐप आइकन",
+  "prefs.icon_adaptive": "अनुकूली (सिस्टम)",
+  "prefs.icon_classic": "क्लासिक (मूल)",
+  "prefs.icon_tip": "आइकन के रंग को फ़ोन की थीम के अनुसार ढालता है या क्लासिक Sururu आइकन रखता है।",
+  "prefs.icon_changed": "ऐप आइकन अपडेट हो गया; लॉन्चर को रीफ़्रेश होने में कुछ सेकंड लग सकते हैं।"
 }

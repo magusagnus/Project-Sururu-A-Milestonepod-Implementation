@@ -26,9 +26,9 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import android.os.Build
+import androidx.compose.material.icons.automirrored.rounded.CompareArrows
+import androidx.compose.material.icons.automirrored.rounded.DirectionsRun
 import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material.icons.rounded.CompareArrows
-import androidx.compose.material.icons.rounded.DirectionsRun
 import androidx.compose.material.icons.rounded.FavoriteBorder
 import androidx.compose.material.icons.rounded.FileOpen
 import androidx.compose.material.icons.rounded.FilterList
@@ -40,13 +40,17 @@ import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.Sync
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AssistChip
+import androidx.compose.material3.AssistChipDefaults
 import androidx.compose.material3.Button
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.FilledTonalIconButton
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -69,6 +73,7 @@ import androidx.compose.ui.input.pointer.PointerIcon
 import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.analysis.ActivityData
@@ -133,13 +138,16 @@ fun ActivityScreen(
             contentAlignment = Alignment.Center
         ) {
             ElevatedCard(
-                shape = RoundedCornerShape(28.dp),
+                shape = MaterialTheme.shapes.extraLarge,
+                colors = CardDefaults.elevatedCardColors(containerColor = cs.surfaceContainerLow),
                 modifier = Modifier
                     .widthIn(max = 520.dp)
                     .fillMaxWidth()
             ) {
                 Column(
-                    modifier = Modifier.padding(28.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(28.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(14.dp)
                 ) {
@@ -150,7 +158,7 @@ fun ActivityScreen(
                     ) {
                         Box(contentAlignment = Alignment.Center) {
                             Icon(
-                                imageVector = Icons.Rounded.DirectionsRun,
+                                imageVector = Icons.AutoMirrored.Rounded.DirectionsRun,
                                 contentDescription = null,
                                 tint = cs.onPrimaryContainer,
                                 modifier = Modifier.size(38.dp)
@@ -159,12 +167,14 @@ fun ActivityScreen(
                     }
                     Text(
                         text = i18n.t("activity.empty_title"),
-                        style = MaterialTheme.typography.headlineSmall
+                        style = MaterialTheme.typography.headlineSmall,
+                        textAlign = TextAlign.Center
                     )
                     Text(
                         text = i18n.t("activity.empty_desc"),
                         style = MaterialTheme.typography.bodyMedium,
-                        color = cs.onSurfaceVariant
+                        color = cs.onSurfaceVariant,
+                        textAlign = TextAlign.Center
                     )
                     Row(
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -213,33 +223,87 @@ fun ActivityScreen(
         contentPadding = PaddingValues(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        // Activity Header
+        // M3 Expressive Hero Activity Header Card
         item {
-            Row(
-                modifier = contentWidth,
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.Top
+            ElevatedCard(
+                shape = MaterialTheme.shapes.large,
+                colors = CardDefaults.elevatedCardColors(containerColor = cs.primaryContainer),
+                modifier = contentWidth
             ) {
-                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text(
-                        text = i18n.fmtDateLong(a.inicioLocalSec),
-                        style = MaterialTheme.typography.headlineSmall,
-                        color = cs.onSurface
-                    )
-                    Text(
-                        text = subtitle,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = cs.onSurfaceVariant
-                    )
-                }
-                if (onOpenActivityList != null) {
-                    FilledTonalButton(
-                        onClick = onOpenActivityList,
-                        modifier = Modifier.testTag("pick_activity_button")
+                Column(
+                    modifier = Modifier.padding(18.dp),
+                    verticalArrangement = Arrangement.spacedBy(14.dp)
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.Top
                     ) {
-                        Icon(Icons.Rounded.FilterList, contentDescription = null, modifier = Modifier.size(18.dp))
-                        Spacer(Modifier.width(6.dp))
-                        Text(i18n.t("sidebar.activities"))
+                        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Surface(
+                                color = cs.primary,
+                                shape = CircleShape
+                            ) {
+                                Text(
+                                    text = i18n.kindLabel(a.tipo, title = true),
+                                    style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
+                                    color = cs.onPrimary,
+                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                                )
+                            }
+                            Text(
+                                text = i18n.fmtDateLong(a.inicioLocalSec),
+                                style = MaterialTheme.typography.headlineSmall,
+                                color = cs.onPrimaryContainer
+                            )
+                            Text(
+                                text = subtitle,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = cs.onPrimaryContainer.copy(alpha = 0.8f)
+                            )
+                        }
+                        if (onOpenActivityList != null) {
+                            FilledTonalButton(
+                                onClick = onOpenActivityList,
+                                modifier = Modifier.testTag("pick_activity_button")
+                            ) {
+                                Icon(Icons.Rounded.FilterList, contentDescription = null, modifier = Modifier.size(18.dp))
+                                Spacer(Modifier.width(6.dp))
+                                Text(i18n.t("sidebar.activities"))
+                            }
+                        }
+                    }
+
+                    HorizontalDivider(color = cs.onPrimaryContainer.copy(alpha = 0.14f))
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        listOf("dist", "dur", "pace").forEach { heroKey ->
+                            Column(
+                                modifier = Modifier.weight(1f),
+                                verticalArrangement = Arrangement.spacedBy(2.dp)
+                            ) {
+                                Text(
+                                    text = statValues[heroKey] ?: "—",
+                                    style = MaterialTheme.typography.titleLarge.copy(
+                                        fontWeight = FontWeight.ExtraBold,
+                                        fontFeatureSettings = "tnum"
+                                    ),
+                                    color = cs.onPrimaryContainer,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                                Text(
+                                    text = i18n.t("stat.$heroKey.label"),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = cs.onPrimaryContainer.copy(alpha = 0.78f),
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
+                        }
                     }
                 }
             }
@@ -252,17 +316,25 @@ fun ActivityScreen(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
+                val chipColors = AssistChipDefaults.assistChipColors(
+                    containerColor = cs.surfaceContainerLow,
+                    leadingIconContentColor = cs.primary
+                )
                 AssistChip(
                     onClick = onOpenAssignShoe,
-                    leadingIcon = { Icon(Icons.Rounded.DirectionsRun, contentDescription = null, modifier = Modifier.size(16.dp)) },
+                    leadingIcon = { Icon(Icons.AutoMirrored.Rounded.DirectionsRun, contentDescription = null, modifier = Modifier.size(16.dp)) },
                     label = { Text(assignedShoeName ?: i18n.t("shoes.assign_chip")) },
+                    colors = chipColors,
+                    shape = MaterialTheme.shapes.medium,
                     modifier = Modifier.testTag("activity_shoe_chip")
                 )
                 if (canCompare) {
                     AssistChip(
                         onClick = onOpenCompare,
-                        leadingIcon = { Icon(Icons.Rounded.CompareArrows, contentDescription = null, modifier = Modifier.size(16.dp)) },
+                        leadingIcon = { Icon(Icons.AutoMirrored.Rounded.CompareArrows, contentDescription = null, modifier = Modifier.size(16.dp)) },
                         label = { Text(i18n.t("compare.btn")) },
+                        colors = chipColors,
+                        shape = MaterialTheme.shapes.medium,
                         modifier = Modifier.testTag("activity_compare_btn")
                     )
                 }
@@ -271,9 +343,16 @@ fun ActivityScreen(
                         onClick = { shareMenuOpen = true },
                         leadingIcon = { Icon(Icons.Rounded.Share, contentDescription = null, modifier = Modifier.size(16.dp)) },
                         label = { Text(i18n.t("share.btn")) },
+                        colors = chipColors,
+                        shape = MaterialTheme.shapes.medium,
                         modifier = Modifier.testTag("activity_share_btn")
                     )
-                    DropdownMenu(expanded = shareMenuOpen, onDismissRequest = { shareMenuOpen = false }) {
+                    DropdownMenu(
+                        expanded = shareMenuOpen,
+                        onDismissRequest = { shareMenuOpen = false },
+                        shape = MaterialTheme.shapes.medium,
+                        containerColor = cs.surfaceContainerHigh
+                    ) {
                         DropdownMenuItem(
                             text = { Text(i18n.t("menu.share_pdf")) },
                             onClick = { shareMenuOpen = false; onSharePdf() }
@@ -296,6 +375,8 @@ fun ActivityScreen(
                     onClick = onExportPdf,
                     leadingIcon = { Icon(Icons.Rounded.PictureAsPdf, contentDescription = null, modifier = Modifier.size(16.dp)) },
                     label = { Text("PDF") },
+                    colors = chipColors,
+                    shape = MaterialTheme.shapes.medium,
                     modifier = Modifier.testTag("activity_pdf_btn")
                 )
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
@@ -303,6 +384,8 @@ fun ActivityScreen(
                         onClick = onSyncHealthConnect,
                         leadingIcon = { Icon(Icons.Rounded.FavoriteBorder, contentDescription = null, modifier = Modifier.size(16.dp)) },
                         label = { Text(i18n.t("hc.chip")) },
+                        colors = chipColors,
+                        shape = MaterialTheme.shapes.medium,
                         modifier = Modifier.testTag("activity_hc_btn")
                     )
                 }
@@ -328,11 +411,11 @@ fun ActivityScreen(
                                 val value = statValues[key] ?: "—"
                                 Surface(
                                     color = cs.surfaceContainerLow,
-                                    shape = RoundedCornerShape(16.dp),
-                                    border = BorderStroke(1.dp, cs.outlineVariant.copy(alpha = 0.5f)),
+                                    shape = MaterialTheme.shapes.medium,
+                                    border = BorderStroke(1.dp, cs.outlineVariant.copy(alpha = 0.6f)),
                                     modifier = Modifier
                                         .weight(1f)
-                                        .clip(RoundedCornerShape(16.dp))
+                                        .clip(MaterialTheme.shapes.medium)
                                         .pointerHoverIcon(PointerIcon.Hand)
                                         .clickable { statTipKey = key }
                                         .testTag("stat_card_$key")
@@ -343,7 +426,10 @@ fun ActivityScreen(
                                     ) {
                                         Text(
                                             text = value,
-                                            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.ExtraBold),
+                                            style = MaterialTheme.typography.titleMedium.copy(
+                                                fontWeight = FontWeight.ExtraBold,
+                                                fontFeatureSettings = "tnum"
+                                            ),
                                             color = cs.onSurface,
                                             maxLines = 1,
                                             overflow = TextOverflow.Ellipsis
@@ -364,7 +450,7 @@ fun ActivityScreen(
                                             Icon(
                                                 imageVector = Icons.Rounded.Info,
                                                 contentDescription = label,
-                                                tint = cs.onSurfaceVariant.copy(alpha = 0.55f),
+                                                tint = cs.onSurfaceVariant.copy(alpha = 0.6f),
                                                 modifier = Modifier.size(13.dp)
                                             )
                                         }
@@ -393,7 +479,7 @@ fun ActivityScreen(
                         style = MaterialTheme.typography.titleMedium,
                         modifier = Modifier.weight(1f)
                     )
-                    IconButton(
+                    FilledTonalIconButton(
                         onClick = onSaveChartClick,
                         modifier = Modifier.testTag("save_chart_button")
                     ) {
@@ -638,6 +724,8 @@ fun ActivityScreen(
     statTipKey?.let { key ->
         AlertDialog(
             onDismissRequest = { statTipKey = null },
+            shape = MaterialTheme.shapes.extraLarge,
+            containerColor = cs.surfaceContainerHigh,
             title = { Text(i18n.t("stat.$key.label")) },
             text = { Text(i18n.t("stat.$key.tip")) },
             confirmButton = {

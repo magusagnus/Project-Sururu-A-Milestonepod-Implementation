@@ -820,5 +820,19 @@
   "hc.synced_ok": "Активность отправлена в Health Connect",
   "hc.sync_failed": "Ошибка отправки в Health Connect",
   "hc.rationale_title": "Разрешения Health Connect",
-  "hc.rationale_body": "Sururu запрашивает только разрешение на запись тренировок с Milestone Pod (сессия, дистанция, шаги, каденс, скорость и калории) в Health Connect."
+  "hc.rationale_body": "Sururu запрашивает только разрешение на запись тренировок с Milestone Pod (сессия, дистанция, шаги, каденс, скорость и калории) в Health Connect.",
+  "live.record_toggle": "Записывать трансляцию",
+  "live.record_desc": "Сохраняет поступающие пакеты для экспорта после остановки.",
+  "live.recording_status": "REC · {dur} · {km} км · {n} точек",
+  "live.record_empty": "Во время трансляции данные не поступали.",
+  "live.save_title": "Сохранить запись трансляции",
+  "live.save_prompt": "В каком формате сохранить эту тренировку?",
+  "live.save_fit_desc": "Полный бинарный файл с каденсом, контактом, полётом и механикой (Garmin/Strava).",
+  "live.save_tcx_desc": "Стандартный XML, совместимый с тренировочными платформами.",
+  "live.save_discard": "Отменить",
+  "prefs.icon": "Значок приложения",
+  "prefs.icon_adaptive": "Адаптивный (система)",
+  "prefs.icon_classic": "Классический (оригинал)",
+  "prefs.icon_tip": "Адаптирует цвета значка к теме телефона или сохраняет классический значок Sururu.",
+  "prefs.icon_changed": "Значок обновлён; лаунчеру может потребоваться несколько секунд."
 }

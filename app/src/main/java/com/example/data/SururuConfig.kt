@@ -24,7 +24,8 @@ data class SururuPrefs(
     val ledSegundos: Int = 5,
     val address: String = "",
     val tema: String = "auto", // auto | claro | escuro
-    val coresDinamicas: Boolean = false,
+    val coresDinamicas: Boolean = true,
+    val icone: String = "adaptativo", // adaptativo | classico
     val idioma: String = "auto",
     val cortes: List<String> = emptyList(),
     val fonte: String = "",
@@ -98,7 +99,8 @@ class SururuConfig(private val context: Context) {
                 ledSegundos = obj.optInt("led_segundos", 5),
                 address = obj.optString("address", ""),
                 tema = obj.optString("tema", "auto").ifBlank { "auto" },
-                coresDinamicas = obj.optBoolean("cores_dinamicas", false),
+                coresDinamicas = obj.optBoolean("cores_dinamicas", true),
+                icone = obj.optString("icone", "adaptativo").ifBlank { "adaptativo" },
                 idioma = obj.optString("idioma", "auto").ifBlank { "auto" },
                 cortes = cortes,
                 fonte = obj.optString("fonte", ""),
@@ -140,6 +142,7 @@ class SururuConfig(private val context: Context) {
             put("address", prefs.address)
             put("tema", prefs.tema)
             put("cores_dinamicas", prefs.coresDinamicas)
+            put("icone", prefs.icone)
             put("idioma", prefs.idioma)
             put("cortes", JSONArray(prefs.cortes))
             put("fonte", prefs.fonte)

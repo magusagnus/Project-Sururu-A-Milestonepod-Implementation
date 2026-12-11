@@ -820,5 +820,19 @@
   "hc.synced_ok": "已将活动同步至 Health Connect",
   "hc.sync_failed": "同步 Health Connect 失败",
   "hc.rationale_title": "Health Connect 权限说明",
-  "hc.rationale_body": "Sururu 仅请求将您在 Milestone Pod 上的跑步与步行训练（课程、距离、步数、步频、速度及热量）写入 Health Connect。"
+  "hc.rationale_body": "Sururu 仅请求将您在 Milestone Pod 上的跑步与步行训练（课程、距离、步数、步频、速度及热量）写入 Health Connect。",
+  "live.record_toggle": "录制实时数据流",
+  "live.record_desc": "在停止实时监测后保存捕获的运动数据。",
+  "live.recording_status": "REC · {dur} · {km} 公里 · {n} 条采样",
+  "live.record_empty": "实时录制期间未收到任何数据。",
+  "live.save_title": "保存实时录制",
+  "live.save_prompt": "您希望将本次训练保存为哪种格式？",
+  "live.save_fit_desc": "包含步频、触地、腾空与力学指标的完整二进制文件（Garmin/Strava）。",
+  "live.save_tcx_desc": "兼容各大训练平台的标准 XML 文件。",
+  "live.save_discard": "丢弃",
+  "prefs.icon": "应用图标",
+  "prefs.icon_adaptive": "自适应（系统）",
+  "prefs.icon_classic": "经典（原版）",
+  "prefs.icon_tip": "使图标配色随手机主题自动适配，或保留经典 Sururu 图标。",
+  "prefs.icon_changed": "应用图标已更新，桌面可能需要几秒钟刷新。"
 }

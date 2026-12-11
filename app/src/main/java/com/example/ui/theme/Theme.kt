@@ -26,18 +26,30 @@ private val SururuLightScheme = lightColorScheme(
     onTertiary = AmberOnTertiaryLight,
     tertiaryContainer = AmberTertiaryContainerLight,
     onTertiaryContainer = AmberOnTertiaryContainerLight,
+    error = ErrorLight,
+    onError = OnErrorLight,
+    errorContainer = ErrorContainerLight,
+    onErrorContainer = OnErrorContainerLight,
     background = SurfaceLight,
     onBackground = OnSurfaceLight,
     surface = SurfaceLight,
     onSurface = OnSurfaceLight,
-    surfaceVariant = SurfaceContainerLight,
+    surfaceVariant = SurfaceContainerHighLight,
     onSurfaceVariant = OnSurfaceVariantLight,
+    surfaceBright = SurfaceBrightLight,
+    surfaceDim = SurfaceDimLight,
     surfaceContainerLowest = SurfaceContainerLowestLight,
     surfaceContainerLow = SurfaceContainerLowLight,
     surfaceContainer = SurfaceContainerLight,
     surfaceContainerHigh = SurfaceContainerHighLight,
+    surfaceContainerHighest = SurfaceContainerHighestLight,
+    inverseSurface = InverseSurfaceLight,
+    inverseOnSurface = InverseOnSurfaceLight,
+    inversePrimary = InversePrimaryLight,
     outline = OutlineLight,
-    outlineVariant = OutlineLight.copy(alpha = 0.6f)
+    outlineVariant = OutlineVariantLight,
+    surfaceTint = LagoonPrimaryLight,
+    scrim = ScrimLight
 )
 
 private val SururuDarkScheme = darkColorScheme(
@@ -53,32 +65,44 @@ private val SururuDarkScheme = darkColorScheme(
     onTertiary = AmberOnTertiaryDark,
     tertiaryContainer = AmberTertiaryContainerDark,
     onTertiaryContainer = AmberOnTertiaryContainerDark,
+    error = ErrorDark,
+    onError = OnErrorDark,
+    errorContainer = ErrorContainerDark,
+    onErrorContainer = OnErrorContainerDark,
     background = SurfaceDark,
     onBackground = OnSurfaceDark,
     surface = SurfaceDark,
     onSurface = OnSurfaceDark,
-    surfaceVariant = SurfaceContainerDark,
+    surfaceVariant = SurfaceContainerHighDark,
     onSurfaceVariant = OnSurfaceVariantDark,
+    surfaceBright = SurfaceBrightDark,
+    surfaceDim = SurfaceDimDark,
     surfaceContainerLowest = SurfaceContainerLowestDark,
     surfaceContainerLow = SurfaceContainerLowDark,
     surfaceContainer = SurfaceContainerDark,
     surfaceContainerHigh = SurfaceContainerHighDark,
+    surfaceContainerHighest = SurfaceContainerHighestDark,
+    inverseSurface = InverseSurfaceDark,
+    inverseOnSurface = InverseOnSurfaceDark,
+    inversePrimary = InversePrimaryDark,
     outline = OutlineDark,
-    outlineVariant = OutlineDark.copy(alpha = 0.6f)
+    outlineVariant = OutlineVariantDark,
+    surfaceTint = LagoonPrimaryDark,
+    scrim = ScrimDark
 )
 
 val SururuShapes = Shapes(
     extraSmall = RoundedCornerShape(8.dp),
     small = RoundedCornerShape(12.dp),
     medium = RoundedCornerShape(16.dp),
-    large = RoundedCornerShape(22.dp),
+    large = RoundedCornerShape(24.dp),
     extraLarge = RoundedCornerShape(28.dp)
 )
 
 @Composable
 fun SururuTheme(
     themeMode: String = "auto",
-    dynamicColor: Boolean = false,
+    dynamicColor: Boolean = true,
     content: @Composable () -> Unit
 ) {
     val darkTheme = when (themeMode) {

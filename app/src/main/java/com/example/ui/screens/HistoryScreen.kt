@@ -1,6 +1,7 @@
 package com.example.ui.screens
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -27,12 +28,14 @@ import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.CalendarMonth
-import androidx.compose.material.icons.rounded.ExpandLess
 import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material.icons.rounded.Remove
 import androidx.compose.material.icons.rounded.SaveAlt
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -49,17 +52,19 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.input.pointer.PointerIcon
 import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.example.i18n.I18nManager
 import com.example.ui.SururuUiState
 import com.example.ui.charts.ChartCatalog
 import com.example.ui.charts.MonthlyDistanceChart
 import com.example.ui.charts.OverlaidSeriesChart
+import com.example.ui.theme.JetBrainsMono
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -81,17 +86,38 @@ fun HistoryScreen(
             modifier = modifier.fillMaxSize().padding(24.dp),
             contentAlignment = Alignment.Center
         ) {
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ElevatedCard(
+                shape = MaterialTheme.shapes.extraLarge,
+                colors = CardDefaults.elevatedCardColors(containerColor = cs.surfaceContainerLow),
+                modifier = Modifier.widthIn(max = 460.dp).fillMaxWidth()
             ) {
-                Icon(
-                    imageVector = Icons.Rounded.CalendarMonth,
-                    contentDescription = null,
-                    tint = cs.onSurfaceVariant,
-                    modifier = Modifier.size(48.dp)
-                )
-                Text(i18n.t("history.empty_title"), style = MaterialTheme.typography.titleMedium)
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(28.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    Surface(
+                        color = cs.primaryContainer,
+                        shape = CircleShape,
+                        modifier = Modifier.size(64.dp)
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Icon(
+                                imageVector = Icons.Rounded.CalendarMonth,
+                                contentDescription = null,
+                                tint = cs.onPrimaryContainer,
+                                modifier = Modifier.size(32.dp)
+                            )
+                        }
+                    }
+                    Text(
+                        text = i18n.t("history.empty_title"),
+                        style = MaterialTheme.typography.titleMedium,
+                        textAlign = TextAlign.Center
+                    )
+                }
             }
         }
         return
@@ -125,7 +151,7 @@ fun HistoryScreen(
                     style = MaterialTheme.typography.titleLarge,
                     modifier = Modifier.weight(1f)
                 )
-                IconButton(
+                FilledTonalIconButton(
                     onClick = onSaveChartClick,
                     modifier = Modifier.testTag("history_save_chart_btn")
                 ) {
@@ -264,10 +290,10 @@ fun HistoryScreen(
         }
 
         item {
-            Surface(
-                color = cs.surfaceContainerLow,
-                shape = RoundedCornerShape(18.dp),
-                border = BorderStroke(1.dp, cs.outlineVariant.copy(alpha = 0.6f)),
+            val chevronDeg by animateFloatAsState(if (summaryExpanded) 180f else 0f, label = "summary_chevron")
+            ElevatedCard(
+                shape = MaterialTheme.shapes.large,
+                colors = CardDefaults.elevatedCardColors(containerColor = cs.surfaceContainerLow),
                 modifier = contentWidth
             ) {
                 Column {
@@ -292,15 +318,16 @@ fun HistoryScreen(
                             )
                         }
                         Icon(
-                            imageVector = if (summaryExpanded) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,
-                            contentDescription = i18n.t("history.summary")
+                            imageVector = Icons.Rounded.ExpandMore,
+                            contentDescription = i18n.t("history.summary"),
+                            modifier = Modifier.rotate(chevronDeg)
                         )
                     }
                     AnimatedVisibility(visible = summaryExpanded) {
                         SelectionContainer {
                             Text(
                                 text = state.summaryText,
-                                style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace),
+                                style = MaterialTheme.typography.bodySmall.copy(fontFamily = JetBrainsMono),
                                 color = cs.onSurface,
                                 modifier = Modifier
                                     .fillMaxWidth()

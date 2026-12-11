@@ -316,4 +316,44 @@ class SururuCoreTest {
         assertTrue(report.insights.any { it.id == "cadence_optimal" })
         assertTrue(report.insights.any { it.id == "strike_heavy_forefoot" && it.citations.any { c -> c.id == "kulmala2013" } })
     }
+
+    @Test
+    fun `live stream recorder builds valid activity for tcx and fit export`() {
+        val baseMs = 1_765_000_000_000L
+        val pts = (0 until 20).map { i ->
+            com.example.analysis.LiveRecordedPoint(
+                timestampMs = baseMs + i * 1000L,
+                cadence = 178,
+                speedMs = 3.2,
+                podDistanceM = 1000.0 + i * 3.2,
+                stanceMs = 235,
+                footStrike = "mid",
+                rateOfImpact = "low",
+                legAngle = "mid"
+            )
+        }
+        val act = com.example.analysis.LiveStreamRecorder.buildActivityData(
+            points = pts,
+            fusoHours = -3.0,
+            pesoKg = 70.0,
+            alturaCm = 175.0
+        )
+        assertNotNull(act)
+        act!!
+        assertEquals("corrida", act.tipo)
+        assertEquals(20, act.registros)
+        assertTrue(act.distanciaM > 50.0)
+        assertNotNull(act.derivadas.kvert)
+
+        val tcx = MilestoneExporters.buildTcx(act)
+        assertTrue(tcx.contains("<Activity Sport=\"Running\">"))
+        assertTrue(tcx.contains("<Trackpoint>"))
+
+        val fit = MilestoneFit.buildFit(act)
+        val fitInfo = MilestoneFit.verifyFit(fit)
+        assertTrue(fitInfo.headerCrcOk)
+        assertTrue(fitInfo.fileCrcOk)
+        assertEquals(1, fitInfo.sessionSport)
+        assertTrue((fitInfo.sessionDistanceCm ?: 0L) > 5000L)
+    }
 }

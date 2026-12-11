@@ -7,4 +7,8 @@
     <color name="teal_700">#FF018786</color>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+    <color name="ic_launcher_adaptive_bg">#FFE0F2F7</color>
+    <color name="ic_launcher_adaptive_fg">#FF096688</color>
+    <color name="surface_light">#FFF6FAFD</color>
+    <color name="surface_dark">#FF0F1417</color>
 </resources>
